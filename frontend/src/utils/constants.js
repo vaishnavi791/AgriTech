@@ -23,12 +23,6 @@ export const API_ENDPOINTS = {
     DETECT: '/disease/detect',
     PREDICT: '/disease/predict',
   },
-  COST: {
-    ESTIMATE: '/cost/estimate',
-  },
-  PRICE: {
-    FORECAST: '/price/forecast',
-  },
   CHATBOT: {
     MESSAGE: '/chatbot/message',
     CHAT: '/chatbot/chat',
@@ -108,22 +102,6 @@ export const PRIORITY_FEATURES = [
     path: '/disease-detection',
     icon: 'ScanLine',
     color: 'bg-harvest-50 text-harvest-600 border-harvest-100',
-  },
-  {
-    id: 'cost',
-    title: 'Cost Estimation',
-    description: 'Calculate input expenses, labor, machinery, and fertilizer costs to project your net profitability.',
-    path: '/cost-estimation',
-    icon: 'Calculator',
-    color: 'bg-cream-200 text-earth-charcoal border-cream-300',
-  },
-  {
-    id: 'price',
-    title: 'Price Forecasting',
-    description: 'Forecast APMC mandi commodity prices using historical seasonal trends to plan the best selling time.',
-    path: '/price-forecasting',
-    icon: 'TrendingUp',
-    color: 'bg-sage-100 text-agri-800 border-sage-300',
   },
   {
     id: 'chatbot',

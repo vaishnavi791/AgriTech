@@ -15,33 +15,6 @@ const validationFieldKeys = {
     ph: 'cropFields.ph',
     rainfall: 'cropFields.rainfall',
   },
-  cost: {
-    crop: 'cost.crop',
-    state: 'cost.state',
-    market: 'cost.market',
-    land_size_acres: 'cost.landArea',
-    seed_rate_kg_per_acre: 'costFields.seedRate',
-    seed_price_inr_per_kg: 'costFields.seedPrice',
-    n_rate_kg_per_acre: 'costFields.nitrogen',
-    p_rate_kg_per_acre: 'costFields.phosphorus',
-    k_rate_kg_per_acre: 'costFields.potassium',
-    fertilizer_price_inr_per_kg: 'costFields.fertilizerPrice',
-    water_requirement_mm: 'costFields.waterRequirement',
-    water_rate_inr_per_mm_per_acre: 'costFields.waterRate',
-    water_efficiency_factor: 'costFields.efficiency',
-    labor_days_per_acre: 'costFields.laborDays',
-    wage_inr_per_day: 'costFields.wage',
-    expected_yield_kg_per_acre: 'costFields.expectedYield',
-    market_price_inr_per_kg: 'costFields.currentPrice',
-    machinery_cost_inr_per_acre: 'costFields.machinery',
-    other_input_cost_inr_per_acre: 'costFields.otherInputs',
-  },
-  price: {
-    commodity: 'priceFields.commodity',
-    state: 'priceFields.state',
-    market: 'priceFields.market',
-    days_ahead: 'priceFields.duration',
-  },
 };
 
 const getRequestPath = (error) => {
@@ -80,13 +53,7 @@ const getValidationMessage = (error, path) => {
     if (field === 'full_name' && isMissing) return 'auth.errors.nameRequired';
   }
 
-  const moduleName = path.includes('/crop/')
-    ? 'crop'
-    : path.includes('/cost/')
-      ? 'cost'
-      : path.includes('/price/')
-        ? 'price'
-        : null;
+  const moduleName = path.includes('/crop/') ? 'crop' : null;
   const fieldKey = moduleName && validationFieldKeys[moduleName][field];
 
   if (isMissing) {
@@ -145,10 +112,6 @@ export const getUserFriendlyError = (error, fallback = DEFAULT_ERROR) => {
   if (status >= 500) return 'common.errors.serviceUnavailable';
 
   if (status === 422) {
-    if (path.includes('/price/forecast')) {
-      if (responseMessage.includes('at least 3 distinct dates')) return 'uiErrors.insufficientPrices';
-      if (responseMessage.includes('does not span enough time')) return 'priceFields.historyTooShort';
-    }
     return getValidationMessage(error, path) || 'common.errors.invalidInput';
   }
 

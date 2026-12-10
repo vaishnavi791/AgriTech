@@ -9,8 +9,6 @@ import Login from '../pages/Login';
 import Register from '../pages/Register';
 import CropRecommendation from '../pages/CropRecommendation/CropRecommendation';
 import DiseaseDetection from '../pages/DiseaseDetection/DiseaseDetection';
-import CostEstimation from '../pages/CostEstimation/CostEstimation';
-import PriceForecasting from '../pages/PriceForecasting/PriceForecasting';
 
 /**
  * Route guard component for authenticated pages.
@@ -91,8 +89,6 @@ export const AppRoutes = () => {
       {/* Five Priority Feature Routes */}
       <Route path="/crop-recommendation" element={<CropRecommendation />} />
       <Route path="/disease-detection" element={<DiseaseDetection />} />
-      <Route path="/cost-estimation" element={<CostEstimation />} />
-      <Route path="/price-forecasting" element={<PriceForecasting />} />
 
       {/* Fallback */}
       <Route path="*" element={<Navigate to="/" replace />} />

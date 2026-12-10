@@ -347,17 +347,6 @@ export const Landing = () => {
               {t('story.cost.description')}
             </p>
 
-            <div className="pt-2">
-              <Link
-                to="/cost-estimation"
-                className="inline-flex items-center space-x-2 text-sage-300 hover:text-white font-medium text-sm sm:text-base group transition-colors"
-              >
-                <span className="border-b border-sage-400/60 pb-0.5 group-hover:border-white">
-                  {t('story.cost.cta')}
-                </span>
-                <ArrowRight className="w-4 h-4 transform group-hover:translate-x-1.5 transition-transform" />
-              </Link>
-            </div>
           </div>
         </div>
       </section>
@@ -416,17 +405,6 @@ export const Landing = () => {
                 {t('story.market.description')}
               </p>
 
-              <div className="pt-2">
-                <Link
-                  to="/price-forecasting"
-                  className="inline-flex items-center space-x-2 text-agri-700 hover:text-agri-950 font-semibold text-sm sm:text-base group transition-colors"
-                >
-                  <span className="border-b border-agri-600/50 pb-0.5 group-hover:border-agri-950">
-                    {t('story.market.cta')}
-                  </span>
-                  <ArrowRight className="w-4 h-4 transform group-hover:translate-x-1.5 transition-transform" />
-                </Link>
-              </div>
             </div>
 
           </div>
@@ -523,22 +501,6 @@ export const Landing = () => {
               className="hover:text-agri-700 transition-colors border-b border-transparent hover:border-agri-700 pb-0.5"
             >
               {t('story.index.disease')}
-            </Link>
-            <span className="text-cream-400 hidden sm:inline">•</span>
-
-            <Link
-              to="/cost-estimation"
-              className="hover:text-agri-700 transition-colors border-b border-transparent hover:border-agri-700 pb-0.5"
-            >
-              {t('story.index.cost')}
-            </Link>
-            <span className="text-cream-400 hidden sm:inline">•</span>
-
-            <Link
-              to="/price-forecasting"
-              className="hover:text-agri-700 transition-colors border-b border-transparent hover:border-agri-700 pb-0.5"
-            >
-              {t('story.index.price')}
             </Link>
             <span className="text-cream-400 hidden sm:inline">•</span>
 

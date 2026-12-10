@@ -36,16 +36,6 @@ export const Footer = () => {
                   {t('footer.disease')}
                 </Link>
               </li>
-              <li>
-                <Link to="/cost-estimation" className="hover:text-cream-50 transition">
-                  {t('footer.cost')}
-                </Link>
-              </li>
-              <li>
-                <Link to="/price-forecasting" className="hover:text-cream-50 transition">
-                  {t('footer.price')}
-                </Link>
-              </li>
             </ul>
           </div>
 
