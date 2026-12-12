@@ -1,20 +1,12 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
 import { 
-  Sprout, 
   ScanLine, 
-  Calculator, 
-  TrendingUp, 
-  Bot, 
   ArrowRight 
 } from 'lucide-react';
 
 const iconMap = {
-  Sprout,
   ScanLine,
-  Calculator,
-  TrendingUp,
-  Bot,
 };
 
 export const FeatureCard = ({ feature, onActionClick }) => {

@@ -12,7 +12,7 @@ from pydantic import BaseModel, Field
 class PredictionDocument(BaseModel):
     id: Optional[str] = Field(default=None, description="Unique prediction record identifier (string ObjectId)")
     user_id: Optional[str] = Field(default=None, description="Optional associated user document identifier")
-    module: str = Field(..., description="Application module: 'crop', 'disease', 'cost', or 'price'")
+    module: str = Field(..., description="Application feature identifier")
     inputs: Optional[Dict[str, Any]] = Field(
         default=None,
         description="TEMPORARY/TBD: Generic input payload structure pending specific module contract",

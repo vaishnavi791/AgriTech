@@ -20,24 +20,21 @@ backend/
 │   ├── core/
 │   │   ├── config.py        # Pydantic Settings and environment configuration
 │   │   ├── database.py      # MongoDB Atlas connection infrastructure, health check, collection accessors
-│   │   └── security.py      # Security placeholders
+│   │   └── security.py      # Password hashing and JWT authentication
 │   ├── routes/
 │   │   ├── api.py           # Top-level API router (/api) & health endpoint
-│   │   ├── auth.py          # Auth route module contract
-│   │   ├── crop.py          # Crop recommendation route module contract
-│   │   ├── disease.py       # Disease detection route module contract
-│   │   ├── cost.py          # Cost estimation route module contract
-│   │   ├── price.py         # Price forecasting API
-│   │   └── chatbot.py       # Chatbot route module contract
+│   │   ├── auth.py          # Authentication endpoints
+│   │   ├── disease.py       # Disease detection endpoint
+│   │   ├── chatbot.py       # Gemini assistant endpoint
+│   │   ├── mandi.py         # Mandi price history and market analytics
+│   │   ├── soil.py          # Soil lookups
+│   │   └── apy.py           # Historical APY evidence
 │   ├── schemas/
 │   │   ├── health.py        # Health response Pydantic schema
 │   │   ├── common.py        # Generic response & error schemas
-│   │   ├── auth.py          # Auth contract schemas (TBD)
-│   │   ├── chatbot.py       # Chatbot contract schemas (TBD)
-│   │   ├── crop.py          # Crop recommendation contract schemas (TBD)
-│   │   ├── disease.py       # Disease detection contract schemas (TBD)
-│   │   ├── cost.py          # Cost estimation contract schemas (TBD)
-│   │   └── price.py         # Price forecasting request/response schemas
+│   │   ├── auth.py          # Authentication schemas
+│   │   ├── chatbot.py       # Chatbot schemas
+│   │   └── disease.py       # Disease detection schemas
 │   ├── models/
 │   │   ├── user.py          # UserDocument database document model
 │   │   ├── prediction.py    # PredictionDocument database document model
@@ -46,12 +43,12 @@ backend/
 │   │   ├── user_service.py       # Reusable persistence operations for 'users' collection
 │   │   ├── prediction_service.py # Reusable persistence operations for 'predictions' collection
 │   │   ├── chat_service.py       # Reusable persistence operations for 'chat_messages' collection
-│   │   ├── auth_service.py       # Auth service placeholder
-│   │   ├── chatbot_service.py    # Chatbot service placeholder
-│   │   ├── crop_service.py       # Crop service placeholder
-│   │   ├── disease_service.py    # Disease service placeholder
-│   │   ├── cost_service.py       # Cost service placeholder
-│   │   └── price_service.py      # Mandi price trend forecast
+│   │   ├── auth_service.py       # Authentication workflows
+│   │   ├── chatbot_service.py    # Gemini integration and chat persistence
+│   │   ├── disease_service.py    # Disease model inference
+│   │   ├── mandi_service.py      # Mandi price history and market analytics
+│   │   ├── soil_lookup.py        # Soil dataset lookups
+│   │   └── apy_recommendation_service.py # Historical APY evidence
 │   └── utils/
 │       └── helpers.py       # Helper utilities (serialization, timestamps)
 ├── .env.example             # Example environment variables
@@ -199,44 +196,10 @@ Tokens contain the user identity and an expiration claim. Expired, malformed, in
 `POST /api/chatbot/chat` accepts a non-empty `message` and an optional application `session_id`.
 Anonymous requests remain supported. When a valid bearer token is supplied, persisted chat records are associated with that user; this endpoint does not change the authentication requirements of any existing route.
 
-The assistant uses `google-genai==2.23.0`, the model configured by `GEMINI_MODEL` (default: `gemini-3-flash-preview`), and the asynchronous Gemini models API. Set `GEMINI_API_KEY` in `backend/.env` to a valid Google AI Studio key, then restart the backend; the key is never sent to the browser. The browser keeps a durable application session ID in local storage. MongoDB remains the durable application conversation history; each assistant record stores the provider continuation identifier separately at `metadata.provider_interaction_id`.
-
-Normal turns continue with that provider identifier. If Gemini explicitly rejects the prior continuation interaction as unavailable or expired, the backend rebuilds a new provider interaction from up to ten recent MongoDB messages. Database history lookup and persistence are best-effort, so MongoDB outages do not prevent an otherwise successful assistant response. Gemini credentials are read from `GEMINI_API_KEY` and must never be logged or committed.
-
----
-
-## Crop Recommendation
-
-`POST /api/crop/predict` loads `ml/crop/crop_recommendation_model.pkl` with `joblib` and calls the supplied `RandomForestClassifier`. The runtime dependency is pinned to scikit-learn `1.7.1`, matching the version recorded in the artifact warning during verification.
-
-Request body:
-
-```json
-{
-  "N": 90,
-  "P": 42,
-  "K": 43,
-  "temperature": 20.879744,
-  "humidity": 82.002744,
-  "ph": 6.502985,
-  "rainfall": 202.935536
-}
-```
-
-All seven fields are required numeric values: `N`, `P`, `K`, `temperature`, `humidity`, `ph`, and `rainfall`. The service preserves this exact feature order and passes named columns to the model.
-
-Response body:
-
-```json
-{
-  "prediction": "rice",
-  "confidence": 0.9
-}
-```
-
-`prediction` comes from `predict()`. `confidence` is the maximum value returned by `predict_proba()` and is constrained to `[0, 1]`. Missing or malformed fields return `422`. Missing, incompatible, or failing model loading/inference returns a controlled `500` response without exposing stack traces.
-
-The model is loaded lazily and cached for reuse. scikit-learn compatibility warnings are not suppressed; the dependency is pinned to the verified artifact version.
+The assistant uses `google-genai==2.23.0` and the model configured by
+`GEMINI_MODEL`. The API key belongs in the backend environment and must never
+be sent to a mobile client. This prototype does not retrieve a knowledge corpus
+or use vector search; RAG remains future work. Chat persistence is best-effort.
 
 ---
 
@@ -259,18 +222,13 @@ The model is loaded lazily and cached for reuse. scikit-learn compatibility warn
 ### Preprocessing Pipeline
 1. In-memory Pillow decoding and conversion to RGB (`image.convert("RGB")`).
 2. Resized to `(224, 224)` via bilinear interpolation.
-3. External MobileNetV2 normalization to `[-1, 1]` via `(x / 127.5) - 1.0` (zero double-normalization risk; model contains no internal `Rescaling` layers).
-3. Kaggle notebook normalization to `[0.0, 1.0]` via `image / 255.0` (zero double-normalization risk; model contains no internal `Rescaling` layers).
+3. Pixel values are scaled to `[0.0, 1.0]` using `image / 255.0`.
 4. Expanded to batch tensor `(1, 224, 224, 3)`.
 
 ### Response Schema (`200 OK`)
 ```json
 {
   "success": true,
-  "predicted_class_index": 10,
-  "prediction": null,
-  "confidence": 0.9937,
-  "message": "Inference completed successfully. Authoritative class-label mapping is pending confirmation."
   "predicted_class_index": 1,
   "prediction": "Apple___Black_rot",
   "confidence": 0.9965,
@@ -278,8 +236,7 @@ The model is loaded lazily and cached for reuse. scikit-learn compatibility warn
 }
 ```
 - `predicted_class_index`: Integer in `[0, 37]` corresponding to the model's argmax output.
-- `prediction`: Always explicitly present with value `null` while authoritative class-label mapping is pending confirmation from the training dataset.
-- `prediction`: Authoritative plant disease label mapped directly from the source Kaggle training notebook classes.
+- `prediction`: Disease label mapped to the predicted class.
 - `confidence`: Genuine maximum softmax probability float in `[0.0, 1.0]`.
 
 ### Error Responses
@@ -290,119 +247,8 @@ The model is loaded lazily and cached for reuse. scikit-learn compatibility warn
 
 ---
 
-## Mandi Price Forecasting API
-
-`POST /api/price/forecast` projects prices from the latest stored daily modal
-prices in MongoDB's `mandi_prices` collection. It uses ordinary least-squares
-linear regression over up to the latest 30 distinct daily observations. This is
-a transparent statistical baseline, not a trained machine-learning or seasonal
-model. When no market is specified, records are reduced to a daily median
-across matching markets; otherwise only the requested market is used.
-
-Request:
-
-```json
-{
-  "commodity": "Cotton",
-  "state": "Andhra Pradesh",
-  "market": "Adoni APMC",
-  "days_ahead": 15
-}
-```
-
-`market` is optional. `days_ahead` must be between 7 and 30. The response
-includes the latest observed price, horizon-end trend estimate, percentage
-change, source, observation count, observed date, and chart series. Prices in
-the forecast response and chart are in INR per quintal; stored modal prices are
-normalized to INR per kilogram.
-
-At least three distinct observation dates with valid modal prices are required.
-The projection starts after the last recorded mandi date, not the current
-calendar date. If the last record is more than 30 days old, the response flags
-the data as stale and includes a warning. The chart's indicative range is
-derived from regression residual error and is not a formal confidence interval.
-No recommendation to hold or sell is generated.
-
 ## Database Collections & Persistence Infrastructure
 
-The persistence layer organizes data into three primary collections:
-1. `users`: User account records managed via [user_service.py](file:///c:/Users/YUKTI/Desktop/projects/agri%20tech%20final/AgriTech/backend/app/services/user_service.py) and [user.py](file:///c:/Users/YUKTI/Desktop/projects/agri%20tech%20final/AgriTech/backend/app/models/user.py). Plaintext passwords are never stored; only password hashes are persisted.
-2. `predictions`: Prediction and estimation histories across crop, disease, cost, and price modules managed via [prediction_service.py](file:///c:/Users/YUKTI/Desktop/projects/agri%20tech%20final/AgriTech/backend/app/services/prediction_service.py) and [prediction.py](file:///c:/Users/YUKTI/Desktop/projects/agri%20tech%20final/AgriTech/backend/app/models/prediction.py).
-3. `chat_messages`: Conversational context and message histories for the AI Agri Assistant managed via [chat_service.py](file:///c:/Users/YUKTI/Desktop/projects/agri%20tech%20final/AgriTech/backend/app/services/chat_service.py) and [chat.py](file:///c:/Users/YUKTI/Desktop/projects/agri%20tech%20final/AgriTech/backend/app/models/chat.py).
-
-
-
-## Cost Estimation API
-
-The Cost Estimation module provides a deterministic cultivation-cost
-calculation through the FastAPI backend.
-
-### Endpoint
-
-```text
-POST /api/cost/estimate
-
-Calculation Flow
-
-React Cost Form
-      ↓
-POST /api/cost/estimate
-      ↓
-FastAPI request validation
-      ↓
-app/routes/cost.py
-      ↓
-app/services/cost_service.py
-      ↓
-ml/cost/calculator.py
-      ↓
-Structured cost and profitability result
-      ↓
-React Cost Result UI
-
-
-
-Request Schema
-
-| Field                            | Type   | Description                                |
-| -------------------------------- | ------ | ------------------------------------------ |
-| `crop`                           | string | Crop name                                  |
-| `land_size_acres`                | float  | Cultivated area in acres                   |
-| `seed_rate_kg_per_acre`          | float  | Seed requirement per acre                  |
-| `seed_price_inr_per_kg`          | float  | Seed price per kg                          |
-| `n_rate_kg_per_acre`             | float  | Nitrogen input quantity per acre           |
-| `p_rate_kg_per_acre`             | float  | Phosphorus input quantity per acre         |
-| `k_rate_kg_per_acre`             | float  | Potassium input quantity per acre          |
-| `fertilizer_price_inr_per_kg`    | float  | Fertilizer price per kg                    |
-| `water_requirement_mm`           | float  | Crop water requirement                     |
-| `water_rate_inr_per_mm_per_acre` | float  | Water/irrigation cost rate                 |
-| `water_efficiency_factor`        | float  | Water efficiency factor; defaults to `1.0` |
-| `labor_days_per_acre`            | float  | Labour requirement per acre                |
-| `wage_inr_per_day`               | float  | Labour wage per day                        |
-| `expected_yield_kg_per_acre`     | float  | Expected yield per acre                    |
-| `market_price_inr_per_kg`        | float  | Market/mandi price per kg                  |
-| `machinery_cost_inr_per_acre`    | float  | Optional machinery cost per acre           |
-| `other_input_cost_inr_per_acre`  | float  | Optional additional input cost per acre    |
-
-Response Schema
-
-{
-  "success": true,
-  "message": "Cost estimation calculated successfully.",
-  "estimate": {
-    "crop": "Rice",
-    "land_size_acres": 2.5,
-    "breakdown": {
-      "seed": 1750,
-      "fertilizer": 2000,
-      "water": 0,
-      "labor": 25000,
-      "machinery": 0,
-      "other_inputs": 0
-    },
-    "total_cost": 28750,
-    "estimated_revenue": 125000,
-    "net_profit": 96250,
-    "roi_percent": 334.78
-  }
-}
+The current MongoDB persistence layer uses `users`, `predictions`,
+`chat_messages`, and `mandi_prices`. The models are Pydantic document models,
+not SQLAlchemy models. Migration to Supabase PostgreSQL has not been performed.

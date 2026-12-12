@@ -10,7 +10,7 @@ class PredictionRecord(BaseModel):
 
     id: str = Field(..., description="Unique prediction identifier")
     user_id: Optional[str] = Field(default=None, description="Associated user identifier")
-    module: str = Field(..., description="Module identifier (crop, disease, cost, price)")
+    module: str = Field(..., description="Application feature identifier")
     inputs: Optional[Dict[str, Any]] = Field(default=None, description="Input parameters provided")
     results: Optional[Dict[str, Any]] = Field(default=None, description="Calculation or inference outputs")
     status: str = Field(default="completed", description="Execution status")

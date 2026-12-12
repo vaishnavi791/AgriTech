@@ -1,1 +1,0 @@
-"""AgriTech cost estimation package."""

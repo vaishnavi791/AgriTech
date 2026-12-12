@@ -57,8 +57,6 @@ export const Landing = () => {
   // Scroll Viewport Observers for Cinematic Reveals
   const [soilRef, soilInView] = useInView({ threshold: 0.25 });
   const [diseaseRef, diseaseInView] = useInView({ threshold: 0.25 });
-  const [costRef, costInView] = useInView({ threshold: 0.25 });
-  const [marketRef, marketInView] = useInView({ threshold: 0.25 });
   const [copilotRef, copilotInView] = useInView({ threshold: 0.25 });
 
   return (
@@ -205,17 +203,6 @@ export const Landing = () => {
               {t('story.soil.description')}
             </p>
 
-            <div className="pt-2">
-              <Link
-                to="/crop-recommendation"
-                className="inline-flex items-center space-x-2 text-sage-300 hover:text-white font-medium text-sm sm:text-base group transition-colors"
-              >
-                <span className="border-b border-sage-400/60 pb-0.5 group-hover:border-white">
-                  {t('story.soil.cta')}
-                </span>
-                <ArrowRight className="w-4 h-4 transform group-hover:translate-x-1.5 transition-transform" />
-              </Link>
-            </div>
           </div>
         </div>
       </section>
@@ -294,135 +281,7 @@ export const Landing = () => {
 
 
       {/* ========================================================================= */}
-      {/* 4. CHAPTER 3: FARM ECONOMICS — Wide Cinematic Harvest Landscape           */}
-      {/* ========================================================================= */}
-      <section
-        ref={costRef}
-        className="relative w-full min-h-[85vh] flex items-center overflow-hidden"
-      >
-        {/* Wide harvest imagery background */}
-        <div className="absolute inset-0 w-full h-full overflow-hidden">
-          <img
-            src="/images/harvest-field.jpg"
-            alt="Agricultural field harvest and operational farming inputs"
-            className={`w-full h-full object-cover object-center filter brightness-[0.88] transition-transform duration-1000 ease-out ${
-              costInView ? 'scale-100' : 'scale-105'
-            }`}
-            loading="lazy"
-          />
-          <div className="absolute inset-0 bg-gradient-to-r from-black/75 via-black/45 to-black/20 pointer-events-none" />
-          <div className="absolute inset-x-0 top-0 h-16 bg-gradient-to-b from-cream-100/25 to-transparent pointer-events-none" />
-          <div className="absolute inset-x-0 bottom-0 h-16 bg-gradient-to-t from-black/35 to-transparent pointer-events-none" />
-        </div>
-
-        {/* Staggered Editorial Typography */}
-        <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-20 w-full">
-          <div
-            className={`max-w-xl space-y-5 transition-all duration-1000 ease-out ${
-              costInView ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-8'
-            }`}
-          >
-            <p className="text-xs font-semibold uppercase tracking-[0.25em] text-sage-300">
-              {t('story.cost.tag')}
-            </p>
-
-            <h2 className="font-serif text-3xl sm:text-5xl lg:text-6xl font-normal text-white tracking-tight leading-[1.14]">
-              {t('story.cost.headline')}
-            </h2>
-
-            <p className="text-sm sm:text-base lg:text-lg text-cream-200/90 font-light leading-relaxed">
-              {t('story.cost.description')}
-            </p>
-
-            <div className="pt-2">
-              <Link
-                to="/cost-estimation"
-                className="inline-flex items-center space-x-2 text-sage-300 hover:text-white font-medium text-sm sm:text-base group transition-colors"
-              >
-                <span className="border-b border-sage-400/60 pb-0.5 group-hover:border-white">
-                  {t('story.cost.cta')}
-                </span>
-                <ArrowRight className="w-4 h-4 transform group-hover:translate-x-1.5 transition-transform" />
-              </Link>
-            </div>
-          </div>
-        </div>
-      </section>
-
-
-      {/* ========================================================================= */}
-      {/* 5. CHAPTER 4: FROM FARM TO MARKET — Offset Harvest & Mandi Visual         */}
-      {/* ========================================================================= */}
-      <section
-        ref={marketRef}
-        className="w-full min-h-[85vh] py-20 sm:py-28 lg:py-36 bg-cream-50 flex items-center"
-      >
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 w-full">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-center">
-            
-            {/* Visual Column */}
-            <div
-              className={`lg:col-span-6 order-2 lg:order-1 transition-all duration-1000 ease-out ${
-                marketInView ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-8'
-              }`}
-            >
-              <div className="relative w-full aspect-[4/3] sm:aspect-[16/10] rounded-2xl overflow-hidden shadow-card group">
-                <img
-                  src="/images/market-produce.jpg"
-                  alt="Harvested golden grain produce ready for mandi arrival"
-                  className="w-full h-full object-cover filter brightness-[0.98] transition-transform duration-700 ease-out group-hover:scale-105"
-                  loading="lazy"
-                />
-                <div className="absolute inset-0 bg-gradient-to-t from-black/50 via-transparent to-transparent pointer-events-none" />
-
-                <div className="absolute bottom-5 left-5 right-5 flex items-center justify-between text-white/90 text-xs font-mono">
-                  <span className="flex items-center space-x-1.5">
-                    <span className="w-2 h-2 rounded-full bg-emerald-400 inline-block" />
-                    <span>APMC Mandi Intelligence</span>
-                  </span>
-                  <span className="text-white/70">Seasonal Price Series</span>
-                </div>
-              </div>
-            </div>
-
-            {/* Editorial Column */}
-            <div
-              className={`lg:col-span-6 order-1 lg:order-2 space-y-6 transition-all duration-1000 delay-150 ease-out ${
-                marketInView ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-8'
-              }`}
-            >
-              <p className="text-xs font-semibold uppercase tracking-[0.25em] text-agri-700">
-                {t('story.market.tag')}
-              </p>
-
-              <h2 className="font-serif text-3xl sm:text-4xl lg:text-5xl font-normal text-earth-dark tracking-tight leading-[1.16]">
-                {t('story.market.headline')}
-              </h2>
-
-              <p className="text-sm sm:text-base lg:text-lg text-earth-muted font-light leading-relaxed max-w-xl">
-                {t('story.market.description')}
-              </p>
-
-              <div className="pt-2">
-                <Link
-                  to="/price-forecasting"
-                  className="inline-flex items-center space-x-2 text-agri-700 hover:text-agri-950 font-semibold text-sm sm:text-base group transition-colors"
-                >
-                  <span className="border-b border-agri-600/50 pb-0.5 group-hover:border-agri-950">
-                    {t('story.market.cta')}
-                  </span>
-                  <ArrowRight className="w-4 h-4 transform group-hover:translate-x-1.5 transition-transform" />
-                </Link>
-              </div>
-            </div>
-
-          </div>
-        </div>
-      </section>
-
-
-      {/* ========================================================================= */}
-      {/* 6. CONVERSATIONAL COPILOT: Integrated Typographic Vignette (CARD-FREE)     */}
+      {/* 4. CONVERSATIONAL COPILOT: Integrated Typographic Vignette (CARD-FREE)     */}
       {/* ========================================================================= */}
       <section
         ref={copilotRef}
@@ -486,7 +345,7 @@ export const Landing = () => {
 
 
       {/* ========================================================================= */}
-      {/* 7. COMPACT 5-TOOL INDEX & SCIENTIFIC INTEGRITY CREDIT                      */}
+      {/* 5. FEATURE INDEX & SCIENTIFIC INTEGRITY CREDIT                             */}
       {/* ========================================================================= */}
       <section className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
         <div className="space-y-6 text-center">
@@ -495,37 +354,13 @@ export const Landing = () => {
             {t('story.index.label')}
           </p>
 
-          {/* Minimal Single-Line Horizontal Tool Directory */}
+          {/* Minimal Single-Line Feature Directory */}
           <div className="flex flex-wrap items-center justify-center gap-x-8 gap-y-3 text-xs sm:text-sm text-earth-dark font-semibold">
-            <Link
-              to="/crop-recommendation"
-              className="hover:text-agri-700 transition-colors border-b border-transparent hover:border-agri-700 pb-0.5"
-            >
-              {t('story.index.crop')}
-            </Link>
-            <span className="text-cream-400 hidden sm:inline">•</span>
-
             <Link
               to="/disease-detection"
               className="hover:text-agri-700 transition-colors border-b border-transparent hover:border-agri-700 pb-0.5"
             >
               {t('story.index.disease')}
-            </Link>
-            <span className="text-cream-400 hidden sm:inline">•</span>
-
-            <Link
-              to="/cost-estimation"
-              className="hover:text-agri-700 transition-colors border-b border-transparent hover:border-agri-700 pb-0.5"
-            >
-              {t('story.index.cost')}
-            </Link>
-            <span className="text-cream-400 hidden sm:inline">•</span>
-
-            <Link
-              to="/price-forecasting"
-              className="hover:text-agri-700 transition-colors border-b border-transparent hover:border-agri-700 pb-0.5"
-            >
-              {t('story.index.price')}
             </Link>
             <span className="text-cream-400 hidden sm:inline">•</span>
 
@@ -547,7 +382,7 @@ export const Landing = () => {
 
 
       {/* ========================================================================= */}
-      {/* 8. CLOSING ONBOARDING CALL TO ACTION                                      */}
+      {/* 6. CLOSING ONBOARDING CALL TO ACTION                                      */}
       {/* ========================================================================= */}
       <section className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 pb-24 text-center space-y-6">
         <h3 className="font-serif text-3xl sm:text-4xl font-normal text-earth-dark tracking-tight">
