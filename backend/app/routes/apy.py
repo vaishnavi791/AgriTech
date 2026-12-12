@@ -2,7 +2,7 @@ from fastapi import APIRouter, HTTPException, status
 from app.schemas.apy import APYCandidatesResponse
 from app.services.apy_recommendation_service import historical_crop_candidates, APYRecommendationError
 
-router = APIRouter(prefix="/apy", tags=["APY Recommendation"])
+router = APIRouter(prefix="/apy", tags=["Historical APY Evidence"])
 
 @router.get(
     "/candidates",

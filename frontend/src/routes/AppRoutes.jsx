@@ -7,7 +7,6 @@ import Landing from '../pages/Landing';
 import Welcome from '../pages/Welcome';
 import Login from '../pages/Login';
 import Register from '../pages/Register';
-import CropRecommendation from '../pages/CropRecommendation/CropRecommendation';
 import DiseaseDetection from '../pages/DiseaseDetection/DiseaseDetection';
 
 /**
@@ -86,8 +85,7 @@ export const AppRoutes = () => {
         }
       />
 
-      {/* Five Priority Feature Routes */}
-      <Route path="/crop-recommendation" element={<CropRecommendation />} />
+      {/* Retained feature routes */}
       <Route path="/disease-detection" element={<DiseaseDetection />} />
 
       {/* Fallback */}

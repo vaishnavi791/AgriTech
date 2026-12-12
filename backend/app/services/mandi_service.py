@@ -1,8 +1,7 @@
 """
 Mandi service for normalized AGMARKNET price data.
 
-This service works with the schema produced by
-ml.cost.normalizer.normalize_mandi_record().
+This service works with normalized AGMARKNET price records.
 
 No mandi prices are hardcoded.
 No missing prices are fabricated.

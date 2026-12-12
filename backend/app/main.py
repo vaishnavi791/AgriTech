@@ -75,11 +75,11 @@ async def validation_exception_handler(request: Request, exc: RequestValidationE
     """Handles request body/param validation errors uniformly."""
     logger.warning("Validation error on %s: %s", request.url.path, exc.errors())
     return JSONResponse(
-        status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+        status_code=status.HTTP_422_UNPROCESSABLE_CONTENT,
         content={
             "success": False,
             "error": {
-                "code": status.HTTP_422_UNPROCESSABLE_ENTITY,
+                "code": status.HTTP_422_UNPROCESSABLE_CONTENT,
                 "message": "Validation error",
                 "details": exc.errors(),
             },

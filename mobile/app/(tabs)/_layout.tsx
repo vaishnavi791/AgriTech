@@ -1,39 +1,38 @@
-import { Redirect, Tabs } from 'expo-router';
+import { Tabs } from 'expo-router';
 import { useTranslation } from 'react-i18next';
+import { colors } from '@/theme/tokens';
 
-import { useAuthStore } from '@/features/auth/authStore';
-
-export default function TabsLayout() {
+export default function TabLayout() {
   const { t } = useTranslation();
-  const isAuthenticated = useAuthStore((state) => state.isAuthenticated);
-
-  if (!isAuthenticated) {
-    return <Redirect href="/onboarding" />;
-  }
 
   return (
     <Tabs
       screenOptions={{
         headerShown: false,
-        tabBarActiveTintColor: '#65743A',
-        tabBarInactiveTintColor: '#73786B',
+        tabBarActiveTintColor: colors.primary,
+        tabBarInactiveTintColor: colors.secondaryText,
         tabBarStyle: {
-          backgroundColor: '#FFFFFF',
-          borderTopColor: '#E5E8DD',
+          backgroundColor: colors.white,
+          borderTopColor: colors.border,
+          minHeight: 62,
+          paddingTop: 8,
+          paddingBottom: 8,
         },
-      }}
-    >
+        tabBarLabelStyle: { fontFamily: 'Times New Roman', fontSize: 12 },
+      }}>
       <Tabs.Screen
         name="index"
-        options={{ title: t('tabs.dashboard') }}
+        options={{
+          title: t('tabs.home'),
+          tabBarLabel: t('tabs.home'),
+        }}
       />
       <Tabs.Screen
         name="profile"
-        options={{ title: t('tabs.profile') }}
-      />
-      <Tabs.Screen
-        name="features/[feature]"
-        options={{ href: null }}
+        options={{
+          title: t('tabs.profile'),
+          tabBarLabel: t('tabs.profile'),
+        }}
       />
     </Tabs>
   );

@@ -29,7 +29,7 @@ router = APIRouter(prefix="/auth", tags=["Authentication"])
     responses={
         status.HTTP_201_CREATED: {"model": RegisterResponse, "description": "User registered successfully"},
         status.HTTP_409_CONFLICT: {"model": ErrorResponse, "description": "An account with this email already exists"},
-        status.HTTP_422_UNPROCESSABLE_ENTITY: {"model": ErrorResponse, "description": "Request validation error"},
+        status.HTTP_422_UNPROCESSABLE_CONTENT: {"model": ErrorResponse, "description": "Request validation error"},
     },
 )
 async def register(payload: RegisterRequest):
@@ -48,7 +48,7 @@ async def register(payload: RegisterRequest):
     responses={
         status.HTTP_200_OK: {"model": LoginResponse, "description": "Authentication successful, token returned"},
         status.HTTP_401_UNAUTHORIZED: {"model": ErrorResponse, "description": "Invalid email or password"},
-        status.HTTP_422_UNPROCESSABLE_ENTITY: {"model": ErrorResponse, "description": "Request validation error"},
+        status.HTTP_422_UNPROCESSABLE_CONTENT: {"model": ErrorResponse, "description": "Request validation error"},
     },
 )
 async def login(payload: LoginRequest):

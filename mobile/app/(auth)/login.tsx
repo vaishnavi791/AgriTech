@@ -1,90 +1,73 @@
-import { router } from 'expo-router';
 import { useState } from 'react';
 import { Text, View } from 'react-native';
+import { router, useLocalSearchParams } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 
-import { Button } from '@/components/Button';
-import { ScreenContainer } from '@/components/ScreenContainer';
-import { TextField } from '@/components/TextField';
-import { useAuthStore } from '@/features/auth/authStore';
+import { AppButton } from '@/components/AppButton';
+import { FormField } from '@/components/FormField';
+import { Notice } from '@/components/Notice';
+import { Screen } from '@/components/Screen';
+import { ScreenHeading } from '@/components/ScreenHeading';
+import { useAuthStore } from '@/store/authStore';
 
 export default function LoginScreen() {
   const { t } = useTranslation();
-  const login = useAuthStore((state) => state.login);
-  const isLoading = useAuthStore((state) => state.isLoading);
-  const authError = useAuthStore((state) => state.error);
-  const clearError = useAuthStore((state) => state.clearError);
+  const params = useLocalSearchParams<{ registered?: string }>();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
-  const [emailError, setEmailError] = useState('');
+  const login = useAuthStore((state) => state.login);
+  const isBusy = useAuthStore((state) => state.isBusy);
+  const errorMessage = useAuthStore((state) => state.errorMessage);
 
   const submit = async () => {
-    clearError();
-    const normalizedEmail = email.trim();
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(normalizedEmail)) {
-      setEmailError(t('auth.validationEmail'));
-      return;
-    }
-    setEmailError('');
-
-    try {
-      await login(normalizedEmail, password);
-      router.replace('/(tabs)');
-    } catch {
-      // The auth store exposes the safe backend error message.
-    }
+    const success = await login(email, password);
+    if (success) router.replace('/(tabs)');
   };
 
   return (
-    <ScreenContainer>
-      <View className="flex-1 justify-center gap-8">
-        <View className="gap-2">
-          <Text className="text-3xl font-bold text-agri-text">
-            {t('auth.loginTitle')}
+    <Screen>
+      <View className="flex-1 justify-center">
+        <ScreenHeading title={t('auth.loginTitle')} subtitle={t('auth.loginSubtitle')} />
+        {params.registered === '1' ? (
+          <Notice message={t('auth.registrationSuccess')} tone="success" />
+        ) : null}
+        {errorMessage ? <Notice message={errorMessage} /> : null}
+        <FormField
+          autoCapitalize="none"
+          autoComplete="email"
+          keyboardType="email-address"
+          label={t('common.email')}
+          onChangeText={setEmail}
+          placeholder={t('auth.emailPlaceholder')}
+          textContentType="emailAddress"
+          value={email}
+        />
+        <FormField
+          autoCapitalize="none"
+          autoComplete="password"
+          label={t('common.password')}
+          onChangeText={setPassword}
+          placeholder={t('auth.passwordPlaceholder')}
+          secureTextEntry
+          textContentType="password"
+          value={password}
+        />
+        <AppButton
+          disabled={!email.trim() || !password}
+          loading={isBusy}
+          onPress={() => void submit()}>
+          {t('auth.login')}
+        </AppButton>
+        <View className="mt-6 flex-row flex-wrap items-center justify-center gap-1">
+          <Text className="font-body text-sm text-muted">{t('auth.noAccount')}</Text>
+          <Text
+            accessibilityRole="link"
+            className="font-body text-sm font-semibold text-olive-dark"
+            onPress={() => router.push('/(auth)/register')}>
+            {t('auth.createAccountLink')}
           </Text>
-          <Text className="text-base text-agri-muted">
-            {t('auth.loginSubtitle')}
-          </Text>
-        </View>
-
-        <View className="gap-5">
-          <TextField
-            label={t('auth.email')}
-            value={email}
-            onChangeText={(value) => {
-              setEmail(value);
-              setEmailError('');
-            }}
-            placeholder={t('auth.emailPlaceholder')}
-            keyboardType="email-address"
-            autoCapitalize="none"
-            error={emailError}
-          />
-          <TextField
-            label={t('auth.password')}
-            value={password}
-            onChangeText={setPassword}
-            placeholder={t('auth.passwordPlaceholder')}
-            secureTextEntry
-            autoCapitalize="none"
-          />
-
-          {authError ? (
-            <Text className="text-sm text-red-700">{authError}</Text>
-          ) : null}
-
-          <Button
-            label={isLoading ? t('common.loading') : t('auth.loginButton')}
-            onPress={() => void submit()}
-            disabled={isLoading}
-          />
-          <Button
-            label={t('auth.registerLink')}
-            variant="secondary"
-            onPress={() => router.replace('/(auth)/register')}
-          />
         </View>
       </View>
-    </ScreenContainer>
+    </Screen>
   );
 }

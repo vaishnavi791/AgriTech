@@ -19,7 +19,7 @@ router = APIRouter(prefix="/chatbot", tags=["AI Agri Assistant"])
     status_code=status.HTTP_200_OK,
     responses={
         status.HTTP_200_OK: {"model": ChatbotResponse, "description": "Assistant response generated successfully"},
-        status.HTTP_422_UNPROCESSABLE_ENTITY: {"model": ErrorResponse, "description": "Request validation error"},
+        status.HTTP_422_UNPROCESSABLE_CONTENT: {"model": ErrorResponse, "description": "Request validation error"},
         status.HTTP_429_TOO_MANY_REQUESTS: {"model": ErrorResponse, "description": "Gemini rate limit reached"},
         status.HTTP_502_BAD_GATEWAY: {"model": ErrorResponse, "description": "Gemini provider failure"},
         status.HTTP_503_SERVICE_UNAVAILABLE: {"model": ErrorResponse, "description": "Gemini service unavailable"},

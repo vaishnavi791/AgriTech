@@ -1,103 +1,86 @@
-import { router } from 'expo-router';
 import { useState } from 'react';
 import { Text, View } from 'react-native';
+import { router } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 
-import { Button } from '@/components/Button';
-import { ScreenContainer } from '@/components/ScreenContainer';
-import { TextField } from '@/components/TextField';
-import { useAuthStore } from '@/features/auth/authStore';
+import { AppButton } from '@/components/AppButton';
+import { FormField } from '@/components/FormField';
+import { Notice } from '@/components/Notice';
+import { Screen } from '@/components/Screen';
+import { ScreenHeading } from '@/components/ScreenHeading';
+import { useAuthStore } from '@/store/authStore';
+
+function isValidEmail(value: string): boolean {
+  return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value.trim());
+}
 
 export default function RegisterScreen() {
   const { t } = useTranslation();
-  const register = useAuthStore((state) => state.register);
-  const isLoading = useAuthStore((state) => state.isLoading);
-  const authError = useAuthStore((state) => state.error);
-  const clearError = useAuthStore((state) => state.clearError);
   const [fullName, setFullName] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
-  const [formError, setFormError] = useState('');
+  const register = useAuthStore((state) => state.register);
+  const isBusy = useAuthStore((state) => state.isBusy);
+  const errorMessage = useAuthStore((state) => state.errorMessage);
 
   const submit = async () => {
-    clearError();
-    setFormError('');
-
-    if (!fullName.trim()) {
-      setFormError(t('auth.validationName'));
-      return;
-    }
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) {
-      setFormError(t('auth.validationEmail'));
-      return;
-    }
-    if (password.length < 8) {
-      setFormError(t('auth.validationPassword'));
-      return;
-    }
-
-    try {
-      await register(email.trim(), password, fullName.trim());
-      router.replace('/(tabs)');
-    } catch {
-      // The auth store exposes the safe backend error message.
+    const success = await register({ full_name: fullName.trim(), email, password });
+    if (success) {
+      router.replace({ pathname: '/(auth)/login', params: { registered: '1' } });
     }
   };
 
   return (
-    <ScreenContainer>
-      <View className="flex-1 justify-center gap-8">
-        <View className="gap-2">
-          <Text className="text-3xl font-bold text-agri-text">
-            {t('auth.registerTitle')}
+    <Screen>
+      <View className="flex-1 justify-center">
+        <ScreenHeading title={t('auth.registerTitle')} subtitle={t('auth.registerSubtitle')} />
+        {errorMessage ? <Notice message={errorMessage} /> : null}
+        <FormField
+          autoCapitalize="words"
+          autoComplete="name"
+          label={t('common.fullName')}
+          onChangeText={setFullName}
+          placeholder={t('auth.namePlaceholder')}
+          textContentType="name"
+          value={fullName}
+        />
+        <FormField
+          autoCapitalize="none"
+          autoComplete="email"
+          keyboardType="email-address"
+          label={t('common.email')}
+          onChangeText={setEmail}
+          placeholder={t('auth.emailPlaceholder')}
+          textContentType="emailAddress"
+          value={email}
+        />
+        <FormField
+          autoCapitalize="none"
+          autoComplete="new-password"
+          hint={t('auth.passwordHint')}
+          label={t('common.password')}
+          onChangeText={setPassword}
+          placeholder={t('auth.passwordPlaceholder')}
+          secureTextEntry
+          textContentType="newPassword"
+          value={password}
+        />
+        <AppButton
+          disabled={!fullName.trim() || !isValidEmail(email) || password.length < 8}
+          loading={isBusy}
+          onPress={() => void submit()}>
+          {t('auth.register')}
+        </AppButton>
+        <View className="mt-6 flex-row flex-wrap items-center justify-center gap-1">
+          <Text className="font-body text-sm text-muted">{t('auth.haveAccount')}</Text>
+          <Text
+            accessibilityRole="link"
+            className="font-body text-sm font-semibold text-olive-dark"
+            onPress={() => router.replace('/(auth)/login')}>
+            {t('auth.signInLink')}
           </Text>
-          <Text className="text-base text-agri-muted">
-            {t('auth.registerSubtitle')}
-          </Text>
-        </View>
-
-        <View className="gap-5">
-          <TextField
-            label={t('auth.fullName')}
-            value={fullName}
-            onChangeText={setFullName}
-            placeholder={t('auth.fullNamePlaceholder')}
-          />
-          <TextField
-            label={t('auth.email')}
-            value={email}
-            onChangeText={setEmail}
-            placeholder={t('auth.emailPlaceholder')}
-            keyboardType="email-address"
-            autoCapitalize="none"
-          />
-          <TextField
-            label={t('auth.password')}
-            value={password}
-            onChangeText={setPassword}
-            placeholder={t('auth.passwordPlaceholder')}
-            secureTextEntry
-            autoCapitalize="none"
-          />
-
-          {formError || authError ? (
-            <Text className="text-sm text-red-700">
-              {formError || authError}
-            </Text>
-          ) : null}
-
-          <Button
-            label={isLoading ? t('common.loading') : t('auth.registerButton')}
-            onPress={() => void submit()}
-            disabled={isLoading}
-          />
-          <Button
-            label={t('auth.loginLink')}
-            variant="secondary"
-            onPress={() => router.replace('/(auth)/login')}
-          />
         </View>
       </View>
-    </ScreenContainer>
+    </Screen>
   );
 }

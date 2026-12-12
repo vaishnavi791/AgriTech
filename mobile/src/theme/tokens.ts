@@ -1,13 +1,14 @@
 export const colors = {
   primary: '#65743A',
-  primaryDark: '#46552A',
-  primaryLight: '#E9EDDC',
+  darkOlive: '#46552A',
+  lightOlive: '#E9EDDC',
   white: '#FFFFFF',
   background: '#F8F9F4',
   text: '#242820',
-  textSecondary: '#73786B',
+  secondaryText: '#73786B',
   border: '#E5E8DD',
-  danger: '#B42318',
+  danger: '#A34235',
+  dangerBackground: '#F8E9E6',
 } as const;
 
 export const spacing = {
@@ -16,4 +17,5 @@ export const spacing = {
   md: 16,
   lg: 24,
   xl: 32,
+  xxl: 40,
 } as const;

@@ -1,63 +1,61 @@
+import { useTranslation } from 'react-i18next';
 import { router } from 'expo-router';
 import { Pressable, Text, View } from 'react-native';
-import { useTranslation } from 'react-i18next';
 
-import { Card } from '@/components/Card';
-import { ScreenContainer } from '@/components/ScreenContainer';
-import { FEATURE_IDS, type FeatureId } from '@/constants/features';
-import { useAuthStore } from '@/features/auth/authStore';
+import { FeatureCard } from '@/components/FeatureCard';
+import { Screen } from '@/components/Screen';
+import { FEATURE_ROUTES } from '@/features/catalog';
+import { useAuthStore } from '@/store/authStore';
+import { colors } from '@/theme/tokens';
 
 export default function DashboardScreen() {
   const { t } = useTranslation();
   const user = useAuthStore((state) => state.user);
-
-  const openFeature = (feature: FeatureId) => {
-    router.push({
-      pathname: '/(tabs)/features/[feature]',
-      params: { feature },
-    });
-  };
+  const displayName = user?.full_name?.trim() || user?.email || t('common.appName');
 
   return (
-    <ScreenContainer>
-      <View className="gap-6">
-        <View className="gap-2">
-          <Text className="text-sm font-semibold uppercase tracking-wide text-olive-500">
-            {t('dashboard.upcoming')}
+    <Screen>
+      <View className="mb-7 flex-row items-start justify-between">
+        <View className="mr-3 flex-1 gap-2">
+          <Text className="font-body text-sm font-semibold text-olive-primary">
+            {t('dashboard.greeting', { name: displayName })}
           </Text>
-          <Text className="text-3xl font-bold text-agri-text">
-            {t('dashboard.title')}
-          </Text>
-          <Text className="text-base text-agri-muted">
-            {t('dashboard.greeting')}
-            {user?.full_name ? `, ${user.full_name}` : ''}
-          </Text>
-          <Text className="text-sm text-agri-muted">
+          <Text className="font-heading text-3xl leading-10 text-ink">{t('dashboard.title')}</Text>
+          <Text className="font-body text-base leading-6 text-muted">
             {t('dashboard.subtitle')}
           </Text>
         </View>
-
-        <View className="gap-4">
-          {FEATURE_IDS.map((feature) => (
-            <Pressable
-              accessibilityRole="button"
-              key={feature}
-              onPress={() => openFeature(feature)}
-            >
-              <Card>
-                <View className="gap-1">
-                  <Text className="text-lg font-semibold text-agri-text">
-                    {t(`features.${feature}.title`)}
-                  </Text>
-                  <Text className="text-sm leading-5 text-agri-muted">
-                    {t(`features.${feature}.description`)}
-                  </Text>
-                </View>
-              </Card>
-            </Pressable>
-          ))}
-        </View>
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={t('dashboard.profile')}
+          className="h-12 w-12 items-center justify-center rounded-full bg-olive-light"
+          onPress={() => router.push('/(tabs)/profile')}>
+          <Text className="font-body text-lg font-bold text-olive-dark">
+            {displayName.slice(0, 1).toLocaleUpperCase()}
+          </Text>
+        </Pressable>
       </View>
-    </ScreenContainer>
+      <View className="flex-row flex-wrap justify-between gap-y-3">
+        {FEATURE_ROUTES.map((feature) => {
+          const title = t(`features.${feature}`);
+          return (
+            <FeatureCard
+              key={feature}
+              accessibilityLabel={t('accessibility.openFeature', { feature: title })}
+              onPress={() =>
+                router.push({ pathname: '/features/[feature]', params: { feature } })
+              }
+              title={title}
+            />
+          );
+        })}
+      </View>
+      <View className="mt-6 rounded-2xl bg-olive-light p-4">
+        <Text className="font-body text-sm leading-5 text-olive-dark">
+          {t('common.comingSoon')}
+        </Text>
+      </View>
+      <View className="mt-6 h-px" style={{ backgroundColor: colors.border }} />
+    </Screen>
   );
 }

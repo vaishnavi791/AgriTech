@@ -16,23 +16,18 @@ export const API_ENDPOINTS = {
     REGISTER: '/auth/register',
     ME: '/auth/me',
   },
-  CROP: {
-    RECOMMEND: '/crop/predict',
-  },
   DISEASE: {
-    DETECT: '/disease/detect',
     PREDICT: '/disease/predict',
   },
   CHATBOT: {
-    MESSAGE: '/chatbot/message',
     CHAT: '/chatbot/chat',
   },
   PREDICTIONS: {
     HISTORY: '/predictions/history',
   },
   SOIL: {
-  MODEL_INPUTS: '/soil/model-inputs',
-  MODEL_INPUTS_BY_DISTRICT: '/soil/model-inputs-by-district',
+    MODEL_INPUTS: '/soil/model-inputs',
+    MODEL_INPUTS_BY_DISTRICT: '/soil/model-inputs-by-district',
   },
   APY: {
     CANDIDATES: '/apy/candidates',
@@ -88,27 +83,11 @@ export const COMMODITIES_LIST = [
 
 export const PRIORITY_FEATURES = [
   {
-    id: 'crop',
-    title: 'Crop Recommendation',
-    description: 'Find the optimal crop suited for your soil N-P-K levels, pH, rainfall, and climate conditions.',
-    path: '/crop-recommendation',
-    icon: 'Sprout',
-    color: 'bg-agri-50 text-agri-700 border-agri-200',
-  },
-  {
     id: 'disease',
     title: 'Disease Detection',
     description: 'Upload photos of plant leaves for AI-powered disease identification and treatment remedies.',
     path: '/disease-detection',
     icon: 'ScanLine',
     color: 'bg-harvest-50 text-harvest-600 border-harvest-100',
-  },
-  {
-    id: 'chatbot',
-    title: 'AI Agri Chatbot',
-    description: 'Ask instant agronomic questions 24/7 in natural language for tailored farming advisory.',
-    path: '#chatbot',
-    icon: 'Bot',
-    color: 'bg-agri-50 text-agri-800 border-agri-200',
   },
 ];

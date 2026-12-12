@@ -138,7 +138,7 @@ class DiseaseService:
         contents = await file.read(MAX_FILE_SIZE_BYTES + 1)
         if len(contents) > MAX_FILE_SIZE_BYTES:
             raise HTTPException(
-                status_code=status.HTTP_413_REQUEST_ENTITY_TOO_LARGE,
+                status_code=status.HTTP_413_CONTENT_TOO_LARGE,
                 detail="Image file size exceeds maximum limit of 10MB.",
             )
 

@@ -1,7 +1,6 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
 import { 
-  Sprout, 
   ScanLine, 
   Calendar 
 } from 'lucide-react';
@@ -41,13 +40,6 @@ export const Welcome = () => {
           </p>
 
           <div className="pt-2 flex flex-wrap gap-3">
-            <Link
-              to="/crop-recommendation"
-              className="inline-flex items-center space-x-2 px-4 py-2 bg-agri-600 hover:bg-agri-700 text-cream-50 text-xs sm:text-sm font-semibold rounded-lg shadow-card transition"
-            >
-              <Sprout className="w-4 h-4" />
-              <span>{t('welcome.recommendCrop')}</span>
-            </Link>
             <Link
               to="/disease-detection"
               className="inline-flex items-center space-x-2 px-4 py-2 bg-agri-800 hover:bg-agri-700 text-cream-100 border border-agri-700 text-xs sm:text-sm font-semibold rounded-lg transition"

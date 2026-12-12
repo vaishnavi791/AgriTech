@@ -14,7 +14,7 @@ router = APIRouter(prefix="/predictions", tags=["Predictions & History"])
 @router.get(
     "/history",
     summary="Retrieve user prediction history",
-    description="Fetches saved calculation and inference history for the authenticated user, optionally filtered by module.",
+    description="Fetches saved feature history for the authenticated user, optionally filtered by module.",
     response_model=PredictionHistoryResponse,
     status_code=status.HTTP_200_OK,
     responses={
@@ -31,7 +31,7 @@ router = APIRouter(prefix="/predictions", tags=["Predictions & History"])
 async def get_history(
     module: Optional[str] = Query(
         default=None,
-        description="Filter by module: 'crop', 'disease', 'cost', or 'price'",
+        description="Optional feature identifier filter",
     ),
     limit: int = Query(
         default=50,

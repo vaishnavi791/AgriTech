@@ -20,20 +20,21 @@ backend/
 │   ├── core/
 │   │   ├── config.py        # Pydantic Settings and environment configuration
 │   │   ├── database.py      # MongoDB Atlas connection infrastructure, health check, collection accessors
-│   │   └── security.py      # Security placeholders
+│   │   └── security.py      # Password hashing and JWT authentication
 │   ├── routes/
 │   │   ├── api.py           # Top-level API router (/api) & health endpoint
-│   │   ├── auth.py          # Auth route module contract
-│   │   ├── crop.py          # Crop recommendation route module contract
-│   │   ├── disease.py       # Disease detection route module contract
-│   │   └── chatbot.py       # Chatbot route module contract
+│   │   ├── auth.py          # Authentication endpoints
+│   │   ├── disease.py       # Disease detection endpoint
+│   │   ├── chatbot.py       # Gemini assistant endpoint
+│   │   ├── mandi.py         # Mandi price history and market analytics
+│   │   ├── soil.py          # Soil lookups
+│   │   └── apy.py           # Historical APY evidence
 │   ├── schemas/
 │   │   ├── health.py        # Health response Pydantic schema
 │   │   ├── common.py        # Generic response & error schemas
-│   │   ├── auth.py          # Auth contract schemas (TBD)
-│   │   ├── chatbot.py       # Chatbot contract schemas (TBD)
-│   │   ├── crop.py          # Crop recommendation contract schemas (TBD)
-│   │   └── disease.py       # Disease detection contract schemas (TBD)
+│   │   ├── auth.py          # Authentication schemas
+│   │   ├── chatbot.py       # Chatbot schemas
+│   │   └── disease.py       # Disease detection schemas
 │   ├── models/
 │   │   ├── user.py          # UserDocument database document model
 │   │   ├── prediction.py    # PredictionDocument database document model
@@ -42,9 +43,12 @@ backend/
 │   │   ├── user_service.py       # Reusable persistence operations for 'users' collection
 │   │   ├── prediction_service.py # Reusable persistence operations for 'predictions' collection
 │   │   ├── chat_service.py       # Reusable persistence operations for 'chat_messages' collection
-│   │   ├── auth_service.py       # Auth service placeholder
-│   │   ├── chatbot_service.py    # Chatbot service placeholder
-│   │   └── disease_service.py    # Disease service placeholder
+│   │   ├── auth_service.py       # Authentication workflows
+│   │   ├── chatbot_service.py    # Gemini integration and chat persistence
+│   │   ├── disease_service.py    # Disease model inference
+│   │   ├── mandi_service.py      # Mandi price history and market analytics
+│   │   ├── soil_lookup.py        # Soil dataset lookups
+│   │   └── apy_recommendation_service.py # Historical APY evidence
 │   └── utils/
 │       └── helpers.py       # Helper utilities (serialization, timestamps)
 ├── .env.example             # Example environment variables
@@ -192,9 +196,10 @@ Tokens contain the user identity and an expiration claim. Expired, malformed, in
 `POST /api/chatbot/chat` accepts a non-empty `message` and an optional application `session_id`.
 Anonymous requests remain supported. When a valid bearer token is supplied, persisted chat records are associated with that user; this endpoint does not change the authentication requirements of any existing route.
 
-The assistant uses `google-genai==2.23.0`, the model configured by `GEMINI_MODEL` (default: `gemini-3-flash-preview`), and the asynchronous Gemini models API. Set `GEMINI_API_KEY` in `backend/.env` to a valid Google AI Studio key, then restart the backend; the key is never sent to the browser. The browser keeps a durable application session ID in local storage. MongoDB remains the durable application conversation history; each assistant record stores the provider continuation identifier separately at `metadata.provider_interaction_id`.
-
-Normal turns continue with that provider identifier. If Gemini explicitly rejects the prior continuation interaction as unavailable or expired, the backend rebuilds a new provider interaction from up to ten recent MongoDB messages. Database history lookup and persistence are best-effort, so MongoDB outages do not prevent an otherwise successful assistant response. Gemini credentials are read from `GEMINI_API_KEY` and must never be logged or committed.
+The assistant uses `google-genai==2.23.0` and the model configured by
+`GEMINI_MODEL`. The API key belongs in the backend environment and must never
+be sent to a mobile client. This prototype does not retrieve a knowledge corpus
+or use vector search; RAG remains future work. Chat persistence is best-effort.
 
 ---
 
@@ -217,18 +222,13 @@ Normal turns continue with that provider identifier. If Gemini explicitly reject
 ### Preprocessing Pipeline
 1. In-memory Pillow decoding and conversion to RGB (`image.convert("RGB")`).
 2. Resized to `(224, 224)` via bilinear interpolation.
-3. External MobileNetV2 normalization to `[-1, 1]` via `(x / 127.5) - 1.0` (zero double-normalization risk; model contains no internal `Rescaling` layers).
-3. Kaggle notebook normalization to `[0.0, 1.0]` via `image / 255.0` (zero double-normalization risk; model contains no internal `Rescaling` layers).
+3. Pixel values are scaled to `[0.0, 1.0]` using `image / 255.0`.
 4. Expanded to batch tensor `(1, 224, 224, 3)`.
 
 ### Response Schema (`200 OK`)
 ```json
 {
   "success": true,
-  "predicted_class_index": 10,
-  "prediction": null,
-  "confidence": 0.9937,
-  "message": "Inference completed successfully. Authoritative class-label mapping is pending confirmation."
   "predicted_class_index": 1,
   "prediction": "Apple___Black_rot",
   "confidence": 0.9965,
@@ -236,8 +236,7 @@ Normal turns continue with that provider identifier. If Gemini explicitly reject
 }
 ```
 - `predicted_class_index`: Integer in `[0, 37]` corresponding to the model's argmax output.
-- `prediction`: Always explicitly present with value `null` while authoritative class-label mapping is pending confirmation from the training dataset.
-- `prediction`: Authoritative plant disease label mapped directly from the source Kaggle training notebook classes.
+- `prediction`: Disease label mapped to the predicted class.
 - `confidence`: Genuine maximum softmax probability float in `[0.0, 1.0]`.
 
 ### Error Responses
@@ -246,9 +245,10 @@ Normal turns continue with that provider identifier. If Gemini explicitly reject
 - `503 Service Unavailable`: Disease model artifact missing or failed to load at startup.
 - `500 Internal Server Error`: Controlled error if unexpected inference failure occurs (no internal paths or stack traces exposed).
 
+---
+
 ## Database Collections & Persistence Infrastructure
 
-The persistence layer organizes data into three primary collections:
-1. `users`: User account records managed via [user_service.py](file:///c:/Users/YUKTI/Desktop/projects/agri%20tech%20final/AgriTech/backend/app/services/user_service.py) and [user.py](file:///c:/Users/YUKTI/Desktop/projects/agri%20tech%20final/AgriTech/backend/app/models/user.py). Plaintext passwords are never stored; only password hashes are persisted.
-2. `predictions`: Generic prediction histories managed via [prediction_service.py](file:///c:/Users/YUKTI/Desktop/projects/agri%20tech%20final/AgriTech/backend/app/services/prediction_service.py) and [prediction.py](file:///c:/Users/YUKTI/Desktop/projects/agri%20tech%20final/AgriTech/backend/app/models/prediction.py).
-3. `chat_messages`: Conversational context and message histories for the AI Agri Assistant managed via [chat_service.py](file:///c:/Users/YUKTI/Desktop/projects/agri%20tech%20final/AgriTech/backend/app/services/chat_service.py) and [chat.py](file:///c:/Users/YUKTI/Desktop/projects/agri%20tech%20final/AgriTech/backend/app/models/chat.py).
+The current MongoDB persistence layer uses `users`, `predictions`,
+`chat_messages`, and `mandi_prices`. The models are Pydantic document models,
+not SQLAlchemy models. Migration to Supabase PostgreSQL has not been performed.

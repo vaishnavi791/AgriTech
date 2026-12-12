@@ -1,3 +1,5 @@
+import math
+
 from fastapi import APIRouter, HTTPException, status
 
 from app.schemas.soil import (
@@ -7,13 +9,9 @@ from app.schemas.soil import (
     SoilDistrictResponse,
 )
 
-from app.services.crop_soil_service import (
-    get_soil_model_inputs,
-    SoilModelInputError,
-)
-
 from app.services.soil_lookup import (
     SoilLookupError,
+    lookup_nearest_soil,
     lookup_soil_by_district,
 )
 
@@ -35,23 +33,30 @@ router = APIRouter(prefix="/soil", tags=["Soil Service"])
     },
 )
 async def soil_model_inputs(request: SoilModelInputRequest):
-    """Return the four model-ready soil fields (N, P, K, ph)."""
+    """Return available soil measurements for a coordinate."""
 
     try:
-        inputs = get_soil_model_inputs(
+        soil_record = lookup_nearest_soil(
             request.latitude,
             request.longitude,
         )
+        values = {}
+        for field, source_field in (("N", "N"), ("P", "P"), ("K", "K"), ("ph", "pH")):
+            try:
+                value = float(soil_record.get(source_field))
+            except (TypeError, ValueError) as exc:
+                raise SoilLookupError(
+                    f"Nearest soil record has no valid {field} value."
+                ) from exc
+            if not math.isfinite(value):
+                raise SoilLookupError(
+                    f"Nearest soil record has no valid {field} value."
+                )
+            values[field] = value
 
-        return SoilModelInputsResponse(
-            N=inputs.N,
-            P=inputs.P,
-            K=inputs.K,
-            ph=inputs.ph,
-            soil_record=inputs.soil_record,
-        )
+        return SoilModelInputsResponse(**values, soil_record=soil_record)
 
-    except (SoilLookupError, SoilModelInputError) as exc:
+    except SoilLookupError as exc:
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
             detail=str(exc),

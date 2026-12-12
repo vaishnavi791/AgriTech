@@ -27,11 +27,6 @@ export const Footer = () => {
             <h3 className="font-serif text-xs font-semibold text-sage-300 uppercase tracking-wider">{t('footer.features')}</h3>
             <ul className="mt-4 space-y-2 text-xs sm:text-sm text-cream-300">
               <li>
-                <Link to="/crop-recommendation" className="hover:text-cream-50 transition">
-                  {t('footer.crop')}
-                </Link>
-              </li>
-              <li>
                 <Link to="/disease-detection" className="hover:text-cream-50 transition">
                   {t('footer.disease')}
                 </Link>

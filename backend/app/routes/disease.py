@@ -26,7 +26,7 @@ router = APIRouter(prefix="/disease", tags=["Disease Detection"])
             "model": ErrorResponse,
             "description": "Invalid file format or corrupted image",
         },
-        status.HTTP_413_REQUEST_ENTITY_TOO_LARGE: {
+        status.HTTP_413_CONTENT_TOO_LARGE: {
             "model": ErrorResponse,
             "description": "Image file exceeds maximum limit of 10MB",
         },

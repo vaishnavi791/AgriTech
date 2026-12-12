@@ -1,19 +1,36 @@
-import { Redirect } from 'expo-router';
+import { useEffect } from 'react';
+import { ActivityIndicator, View } from 'react-native';
+import { router } from 'expo-router';
 
-import { useAppStore } from '@/store/appStore';
-import { useAuthStore } from '@/features/auth/authStore';
+import { useAuthStore } from '@/store/authStore';
+import { useSettingsStore } from '@/store/settingsStore';
+import { colors } from '@/theme/tokens';
 
-export default function Index() {
-  const language = useAppStore((state) => state.language);
-  const isAuthenticated = useAuthStore((state) => state.isAuthenticated);
+export default function IndexRoute() {
+  const language = useSettingsStore((state) => state.language);
+  const welcomeComplete = useSettingsStore((state) => state.welcomeComplete);
+  const authStatus = useAuthStore((state) => state.status);
 
-  if (!language) {
-    return <Redirect href="/onboarding/language" />;
-  }
+  useEffect(() => {
+    if (!language) {
+      router.replace('/onboarding/language');
+      return;
+    }
+    if (!welcomeComplete) {
+      router.replace('/onboarding/welcome');
+      return;
+    }
+    if (authStatus === 'checking') return;
+    if (authStatus === 'error') {
+      router.replace('/session-error');
+      return;
+    }
+    router.replace(authStatus === 'authenticated' ? '/(tabs)' : '/(auth)/login');
+  }, [language, welcomeComplete, authStatus]);
 
-  if (!isAuthenticated) {
-    return <Redirect href="/onboarding" />;
-  }
-
-  return <Redirect href="/(tabs)" />;
+  return (
+    <View className="flex-1 items-center justify-center bg-canvas">
+      <ActivityIndicator color={colors.primary} size="large" />
+    </View>
+  );
 }

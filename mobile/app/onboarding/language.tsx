@@ -1,46 +1,90 @@
+import { useState } from 'react';
+import { Pressable, Text, View } from 'react-native';
 import { router } from 'expo-router';
-import { Text, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
-import { Button } from '@/components/Button';
-import { ScreenContainer } from '@/components/ScreenContainer';
-import { useAppStore } from '@/store/appStore';
+import { AppButton } from '@/components/AppButton';
+import { Notice } from '@/components/Notice';
+import { Screen } from '@/components/Screen';
+import { ScreenHeading } from '@/components/ScreenHeading';
+import { type LanguageCode } from '@/localization/i18n';
+import { useSettingsStore } from '@/store/settingsStore';
 
-export default function LanguageScreen() {
+export default function LanguageSelectionScreen() {
   const { t } = useTranslation();
-  const language = useAppStore((state) => state.language);
-  const setLanguage = useAppStore((state) => state.setLanguage);
+  const displayLanguage = useSettingsStore((state) => state.displayLanguage);
+  const previewLanguage = useSettingsStore((state) => state.previewLanguage);
+  const selectLanguage = useSettingsStore((state) => state.selectLanguage);
+  const settingsError = useSettingsStore((state) => state.error);
+  const [localError, setLocalError] = useState<string | null>(null);
+  const [saving, setSaving] = useState(false);
 
-  const chooseLanguage = async (value: 'en' | 'hi') => {
-    await setLanguage(value);
-    router.replace('/onboarding');
+  const choices: { code: LanguageCode; label: string }[] = [
+    { code: 'en', label: t('common.english') },
+    { code: 'hi', label: t('common.hindi') },
+  ];
+
+  const continueToWelcome = async () => {
+    setSaving(true);
+    setLocalError(null);
+    try {
+      await selectLanguage(displayLanguage);
+      router.replace('/onboarding/welcome');
+    } catch (error) {
+      setLocalError(error instanceof Error ? error.message : t('errors.generic'));
+    } finally {
+      setSaving(false);
+    }
   };
 
   return (
-    <ScreenContainer>
-      <View className="flex-1 justify-center gap-8">
-        <View className="gap-3">
-          <Text className="text-3xl font-bold text-agri-text">
-            {t('language.title')}
-          </Text>
-          <Text className="text-base leading-6 text-agri-muted">
-            {t('language.subtitle')}
-          </Text>
+    <Screen>
+      <View className="flex-1 justify-center">
+        <ScreenHeading
+          title={t('onboarding.languageTitle')}
+          subtitle={t('onboarding.languageSubtitle')}
+        />
+        {settingsError || localError ? (
+          <Notice message={localError ?? settingsError ?? t('errors.generic')} />
+        ) : null}
+        <View className="mb-8 gap-3">
+          {choices.map((choice) => {
+            const selected = displayLanguage === choice.code;
+            return (
+              <Pressable
+                key={choice.code}
+                accessibilityRole="radio"
+                accessibilityLabel={t('accessibility.selectLanguage', { language: choice.label })}
+                accessibilityState={{ checked: selected }}
+                className={`min-h-[64px] flex-row items-center justify-between rounded-2xl border px-5 py-4 ${
+                  selected ? 'border-olive-primary bg-olive-light' : 'border-line bg-white'
+                }`}
+                onPress={() => {
+                  setLocalError(null);
+                  void previewLanguage(choice.code).catch((error: unknown) => {
+                    setLocalError(error instanceof Error ? error.message : t('errors.generic'));
+                  });
+                }}>
+                <Text className="font-body text-lg font-semibold text-ink">{choice.label}</Text>
+                <View
+                  className={`h-5 w-5 items-center justify-center rounded-full border-2 ${
+                    selected ? 'border-olive-primary' : 'border-line'
+                  }`}>
+                  {selected ? (
+                    <View className="h-2.5 w-2.5 rounded-full bg-olive-primary" />
+                  ) : null}
+                </View>
+              </Pressable>
+            );
+          })}
         </View>
-
-        <View className="gap-4">
-          <Button
-            label={t('language.english')}
-            onPress={() => void chooseLanguage('en')}
-            variant={language === 'en' ? 'primary' : 'secondary'}
-          />
-          <Button
-            label={t('language.hindi')}
-            onPress={() => void chooseLanguage('hi')}
-            variant={language === 'hi' ? 'primary' : 'secondary'}
-          />
-        </View>
+        <AppButton loading={saving} onPress={() => void continueToWelcome()}>
+          {t('common.continue')}
+        </AppButton>
       </View>
-    </ScreenContainer>
+      <Text className="pt-8 text-center font-body text-sm font-semibold text-olive-primary">
+        {t('common.appName')}
+      </Text>
+    </Screen>
   );
 }

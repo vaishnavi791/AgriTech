@@ -5,7 +5,7 @@ export const predictionService = {
   /**
    * Retrieve historical predictions for the authenticated user.
    * @param {Object} [params] - Query parameters
-   * @param {string} [params.module] - Optional filter by module ('crop', 'disease', 'cost', 'price')
+   * @param {string} [params.module] - Optional filter by feature identifier
    * @param {number} [params.limit=50] - Number of records to retrieve
    * @returns {Promise<Object>} { success, total, predictions }
    */

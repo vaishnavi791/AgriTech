@@ -1,21 +1,23 @@
 /** @type {import('tailwindcss').Config} */
 module.exports = {
-  content: ['./app/**/*.{ts,tsx}', './src/**/*.{ts,tsx}'],
+  content: ['./app/**/*.{js,jsx,ts,tsx}', './src/**/*.{js,jsx,ts,tsx}'],
   presets: [require('nativewind/preset')],
   theme: {
     extend: {
       colors: {
         olive: {
-          50: '#E9EDDC',
-          500: '#65743A',
-          700: '#46552A',
+          primary: '#65743A',
+          dark: '#46552A',
+          light: '#E9EDDC',
         },
-        agri: {
-          background: '#F8F9F4',
-          text: '#242820',
-          muted: '#73786B',
-          border: '#E5E8DD',
-        },
+        canvas: '#F8F9F4',
+        ink: '#242820',
+        muted: '#73786B',
+        line: '#E5E8DD',
+      },
+      fontFamily: {
+        heading: ['YesevaOne_400Regular'],
+        body: ['Times New Roman', 'serif'],
       },
     },
   },

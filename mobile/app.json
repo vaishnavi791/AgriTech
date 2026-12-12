@@ -2,37 +2,43 @@
   "expo": {
     "name": "AgriTech",
     "slug": "agritech-mobile",
-    "scheme": "agritech",
     "version": "1.0.0",
     "orientation": "portrait",
-    "icon": "./assets/icon.png",
+    "icon": "./assets/images/icon.png",
+    "scheme": "agritech",
     "userInterfaceStyle": "light",
+    "platforms": [
+      "android",
+      "ios"
+    ],
     "ios": {
-      "supportsTablet": true,
-      "bundleIdentifier": "com.agritech.mobile"
+      "supportsTablet": true
     },
     "android": {
       "package": "com.agritech.mobile",
       "adaptiveIcon": {
-        "backgroundColor": "#65743A",
-        "foregroundImage": "./assets/android-icon-foreground.png",
-        "backgroundImage": "./assets/android-icon-background.png",
-        "monochromeImage": "./assets/android-icon-monochrome.png"
+        "backgroundColor": "#F8F9F4",
+        "foregroundImage": "./assets/images/android-icon-foreground.png",
+        "backgroundImage": "./assets/images/android-icon-background.png",
+        "monochromeImage": "./assets/images/android-icon-monochrome.png"
       },
       "predictiveBackGestureEnabled": false
     },
-    "web": {
-      "favicon": "./assets/favicon.png"
-    },
     "plugins": [
       "expo-router",
-      "expo-secure-store",
-      "expo-localization"
+      [
+        "expo-splash-screen",
+        {
+          "image": "./assets/images/splash-icon.png",
+          "resizeMode": "contain",
+          "backgroundColor": "#F8F9F4"
+        }
+      ],
+      "expo-localization",
+      "expo-secure-store"
     ],
-    "plugins": [
-      "expo-router",
-      "expo-secure-store",
-      "expo-localization"
-    ]
+    "experiments": {
+      "typedRoutes": true
+    }
   }
 }
