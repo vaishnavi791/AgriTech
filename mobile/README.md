@@ -39,3 +39,16 @@ Expo and attempts to open the emulator.
 The current backend authentication contract uses MongoDB and JWT. Registration
 creates the account and returns its user profile; users then sign in to receive
 a bearer token. No backend contract or database migration is performed here.
+
+## Disease detection
+
+Open **Disease Detection** from the dashboard, grant camera permission, capture
+a leaf, review it, then explicitly tap **Analyze**. The app uploads the captured
+JPEG to `POST /api/disease/predict` and only shows a result after validating a
+successful backend response. The result confidence is the model score, not a
+guarantee of diagnostic accuracy.
+
+For Android device testing, configure `EXPO_PUBLIC_API_BASE_URL` in `.env` to
+the computer's LAN address ending in `/api`, start FastAPI on `0.0.0.0`, and
+allow port 8000 through the firewall. Rebuild the native app after changing
+camera permission configuration in `app.json`.

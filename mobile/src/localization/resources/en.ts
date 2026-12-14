@@ -65,6 +65,43 @@ const en = {
     placeholderDescription:
       'This destination is ready for future development. Feature logic is not included in this phase.',
   },
+  disease: {
+    cameraTitle: 'Disease Detection',
+    permissionTitle: 'Camera access needed',
+    permissionDescription:
+      'Allow camera access to photograph an affected leaf for disease detection.',
+    requestPermission: 'Request camera access',
+    openSettings: 'Open settings',
+    permissionDenied: 'Camera permission was not granted.',
+    permissionRequestError: 'Could not request camera permission. Please try again.',
+    settingsError: 'Could not open device settings.',
+    instruction: 'Position the affected leaf inside the frame.',
+    cameraStarting: 'Starting camera...',
+    cameraInitError: 'The camera could not start. Check camera access and try again.',
+    retryCamera: 'Retry camera',
+    flipCamera: 'Flip camera',
+    capture: 'Capture leaf',
+    captureError: 'The photo could not be captured. Please try again.',
+    previewTitle: 'Review leaf photo',
+    retake: 'Retake',
+    analyze: 'Analyze',
+    analyzing: 'Analyzing leaf...',
+    invalidImage: 'This image could not be accepted. Capture a clear JPEG or PNG leaf photo.',
+    modelUnavailable:
+      'Disease detection is temporarily unavailable. Please try again later.',
+    unexpectedResponse: 'The server returned an unexpected disease result.',
+    resultEyebrow: 'Analysis complete',
+    resultTitle: 'Leaf analysis result',
+    predictedDisease: 'Predicted condition',
+    confidenceLabel: 'Model confidence: {{value}}',
+    confidenceDisclaimer:
+      'Confidence is the model’s score, not a guarantee of diagnostic accuracy. Confirm important decisions with a qualified agriculture expert.',
+    scanAnother: 'Scan another leaf',
+    noResultTitle: 'No result to show',
+    noResultDescription:
+      'Capture and analyze a leaf first. Your result will appear here after the server responds.',
+    imageDescription: 'Captured leaf submitted for disease analysis',
+  },
   profile: {
     title: 'Profile & settings',
     account: 'Account',

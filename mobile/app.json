@@ -34,6 +34,13 @@
           "backgroundColor": "#F8F9F4"
         }
       ],
+      [
+        "expo-camera",
+        {
+          "cameraPermission": "Allow AgriTech to photograph plant leaves for disease detection.",
+          "recordAudioAndroid": false
+        }
+      ],
       "expo-localization",
       "expo-secure-store"
     ],

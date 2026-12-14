@@ -89,7 +89,15 @@ class DiseaseService:
 
         try:
             import tf_keras as keras
+        except (ImportError, OSError, RuntimeError) as exc:
+            logger.error(
+                "Disease model runtime unavailable in this environment: %s",
+                type(exc).__name__,
+            )
+            self._model = None
+            return
 
+        try:
             logger.info("Loading disease model from %s...", MODEL_PATH)
             # Use tf_keras for backward-compatible deserialization of legacy Keras 2 H5 format
             self._model = keras.models.load_model(str(MODEL_PATH), compile=False)
@@ -175,14 +183,14 @@ class DiseaseService:
 
     async def predict_disease(self, file: UploadFile) -> DiseasePredictResponse:
         """Processes leaf image upload, runs inference, and returns diagnostic response."""
-        if not self.is_model_loaded:
-            raise HTTPException(
-                status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
-                detail="Disease detection model service is currently unavailable.",
-            )
-
         try:
             image_bytes = await self.validate_image(file)
+            if not self.is_model_loaded:
+                raise HTTPException(
+                    status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+                    detail="Disease detection model service is currently unavailable.",
+                )
+
             top_index, confidence = await asyncio.to_thread(
                 self._preprocess_and_infer, image_bytes
             )
