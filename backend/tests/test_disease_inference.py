@@ -5,9 +5,15 @@ import unittest
 from pathlib import Path
 
 from fastapi.testclient import TestClient
+import numpy as np
+from PIL import Image
 
 from app.main import app
-from app.services.disease_service import DISEASE_CLASSES, disease_service
+from app.services.disease_service import (
+    DISEASE_CLASSES,
+    disease_service,
+    preprocess_image,
+)
 
 
 REPOSITORY_ROOT = Path(__file__).resolve().parents[2]
@@ -24,6 +30,15 @@ class DiseaseInferenceTests(unittest.TestCase):
     @classmethod
     def tearDownClass(cls) -> None:
         cls.client.__exit__(None, None, None)
+
+    def test_sample_preprocessing_matches_model_input(self) -> None:
+        with Image.open(SAMPLE_IMAGE) as image:
+            batch = preprocess_image(image)
+
+        self.assertEqual(batch.shape, (1, 224, 224, 3))
+        self.assertEqual(batch.dtype, np.float32)
+        self.assertGreaterEqual(float(batch.min()), 0.0)
+        self.assertLessEqual(float(batch.max()), 1.0)
 
     def test_model_loads_with_expected_input_and_output_shapes(self) -> None:
         self.assertTrue(
