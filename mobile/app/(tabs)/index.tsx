@@ -42,9 +42,13 @@ export default function DashboardScreen() {
             <FeatureCard
               key={feature}
               accessibilityLabel={t('accessibility.openFeature', { feature: title })}
-              onPress={() =>
-                router.push({ pathname: '/features/[feature]', params: { feature } })
-              }
+              onPress={() => {
+                if (feature === 'disease') {
+                  router.push('/disease');
+                  return;
+                }
+                router.push({ pathname: '/features/[feature]', params: { feature } });
+              }}
               title={title}
             />
           );

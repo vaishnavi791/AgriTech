@@ -63,7 +63,7 @@ export function toApiError(error: unknown): ApiError {
     );
   }
 
-  if (axiosError.code === 'ECONNABORTED') {
+  if (axiosError.code === 'ECONNABORTED' || axiosError.code === 'ETIMEDOUT') {
     return new ApiError(i18n.t('errors.timeout'));
   }
 
