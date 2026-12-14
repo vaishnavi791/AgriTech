@@ -245,6 +245,15 @@ or use vector search; RAG remains future work. Chat persistence is best-effort.
 - `503 Service Unavailable`: Disease model artifact missing or failed to load at startup.
 - `500 Internal Server Error`: Controlled error if unexpected inference failure occurs (no internal paths or stack traces exposed).
 
+### Automated Model Verification
+The GitHub Actions workflow `.github/workflows/disease-model.yml` runs on an Ubuntu
+runner and can also be started manually with `workflow_dispatch`. It installs
+`backend/requirements.txt`, loads the tracked H5 model, checks its input/output
+shapes, and posts `frontend/public/images/leaf-specimen.jpg` through the real
+FastAPI endpoint. The sample has no verified ground-truth label, so this test
+verifies inference, class-index/label consistency, and confidence bounds; it does
+not measure classification accuracy.
+
 ---
 
 ## Database Collections & Persistence Infrastructure
