@@ -1,6 +1,6 @@
 import { create } from 'zustand';
 
-import type { DiseasePrediction } from './diseaseService';
+import type { DiseaseImageUpload, DiseasePrediction } from './diseaseService';
 
 export interface DiseaseDetectionResult {
   imageUri: string;
@@ -8,13 +8,19 @@ export interface DiseaseDetectionResult {
 }
 
 interface DiseaseDetectionState {
+  selectedImage: DiseaseImageUpload | null;
   result: DiseaseDetectionResult | null;
+  setSelectedImage: (image: DiseaseImageUpload) => void;
   setResult: (result: DiseaseDetectionResult) => void;
+  resetResult: () => void;
   reset: () => void;
 }
 
 export const useDiseaseDetectionStore = create<DiseaseDetectionState>((set) => ({
+  selectedImage: null,
   result: null,
+  setSelectedImage: (selectedImage) => set({ selectedImage }),
   setResult: (result) => set({ result }),
-  reset: () => set({ result: null }),
+  resetResult: () => set({ result: null }),
+  reset: () => set({ selectedImage: null, result: null }),
 }));

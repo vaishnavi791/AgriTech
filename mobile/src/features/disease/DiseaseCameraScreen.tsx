@@ -1,11 +1,9 @@
 import { useCallback, useRef, useState } from 'react';
-import { useMutation } from '@tanstack/react-query';
 import { CameraView, useCameraPermissions, type CameraType } from 'expo-camera';
 import { router, useFocusEffect } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import {
   ActivityIndicator,
-  Image,
   Linking,
   Pressable,
   StyleSheet,
@@ -16,11 +14,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { AppButton } from '@/components/AppButton';
 import { Notice } from '@/components/Notice';
-import {
-  analyzeDiseaseImage,
-  getDiseaseRequestError,
-  type CapturedImageFormat,
-} from '@/features/disease/diseaseService';
+import type { CapturedImageFormat } from '@/features/disease/diseaseService';
 import { useDiseaseDetectionStore } from '@/features/disease/diseaseStore';
 import { colors } from '@/theme/tokens';
 
@@ -34,37 +28,21 @@ export function DiseaseCameraScreen() {
   const [permissionBusy, setPermissionBusy] = useState(false);
   const [permissionError, setPermissionError] = useState<string | null>(null);
   const [captureError, setCaptureError] = useState<string | null>(null);
-  const [capturedPhoto, setCapturedPhoto] = useState<{
-    uri: string;
-    format: CapturedImageFormat;
-  } | null>(null);
   const [isCapturing, setIsCapturing] = useState(false);
   const cameraRef = useRef<CameraView>(null);
-  const analyzeInFlight = useRef(false);
-  const analysisRunId = useRef(0);
-  const screenIsFocused = useRef(false);
-  const resetResult = useDiseaseDetectionStore((state) => state.reset);
-  const setResult = useDiseaseDetectionStore((state) => state.setResult);
-  const mutation = useMutation({ mutationFn: analyzeDiseaseImage, retry: false });
+  const reset = useDiseaseDetectionStore((state) => state.reset);
+  const setSelectedImage = useDiseaseDetectionStore((state) => state.setSelectedImage);
 
   const resetScreen = useCallback(() => {
-    analysisRunId.current += 1;
-    analyzeInFlight.current = false;
-    setCapturedPhoto(null);
     setCameraReady(false);
     setCameraFailed(false);
     setCaptureError(null);
-    mutation.reset();
-    resetResult();
-  }, [mutation.reset, resetResult]);
+    reset();
+  }, [reset]);
 
   useFocusEffect(
     useCallback(() => {
-      screenIsFocused.current = true;
       resetScreen();
-      return () => {
-        screenIsFocused.current = false;
-      };
     }, [resetScreen]),
   );
 
@@ -109,43 +87,20 @@ export function DiseaseCameraScreen() {
         setCaptureError(t('disease.captureError'));
         return;
       }
-      setCapturedPhoto({
+      const format: CapturedImageFormat =
+        picture.format === 'png' ? 'png' : 'jpg';
+      setSelectedImage({
         uri: picture.uri,
-        format: picture.format === 'png' ? 'png' : 'jpg',
+        fileName: `leaf-${Date.now()}.${format}`,
+        format,
       });
+      router.push('/disease/preview');
     } catch {
       setCaptureError(t('disease.captureError'));
     } finally {
       setIsCapturing(false);
     }
-  }, [cameraReady, isCapturing, t]);
-
-  const handleAnalyze = useCallback(async () => {
-    if (!capturedPhoto || analyzeInFlight.current || mutation.isPending) return;
-
-    analyzeInFlight.current = true;
-    const requestId = ++analysisRunId.current;
-    setCaptureError(null);
-    try {
-      const extension = capturedPhoto.format;
-      const prediction = await mutation.mutateAsync({
-        uri: capturedPhoto.uri,
-        fileName: `leaf-${Date.now()}.${extension}`,
-        format: extension,
-      });
-      if (requestId !== analysisRunId.current || !screenIsFocused.current) return;
-      setResult({ imageUri: capturedPhoto.uri, prediction });
-      router.push('/disease/result');
-    } catch (error) {
-      if (requestId === analysisRunId.current && screenIsFocused.current) {
-        setCaptureError(getDiseaseRequestError(error));
-      }
-    } finally {
-      if (requestId === analysisRunId.current) {
-        analyzeInFlight.current = false;
-      }
-    }
-  }, [capturedPhoto, mutation.isPending, mutation.mutateAsync, setResult]);
+  }, [cameraReady, isCapturing, setSelectedImage, t]);
 
   if (!permission) {
     return (
@@ -195,59 +150,7 @@ export function DiseaseCameraScreen() {
 
   return (
     <SafeAreaView className="flex-1 bg-ink">
-      {capturedPhoto ? (
-        <View className="flex-1 bg-canvas px-5 py-4">
-          <View className="mb-4 flex-row items-center">
-            <Pressable
-              accessibilityRole="button"
-              accessibilityLabel={t('common.back')}
-              className="mr-3 min-h-12 min-w-12 items-center justify-center rounded-full bg-white"
-              onPress={handleBack}>
-              <Text className="font-body text-sm font-semibold text-olive-dark">
-                {t('common.back')}
-              </Text>
-            </Pressable>
-            <Text className="font-heading text-xl text-ink">{t('disease.previewTitle')}</Text>
-          </View>
-          <View className="mb-4 min-h-0 flex-1 overflow-hidden rounded-2xl bg-ink">
-            <Image
-              accessibilityLabel={t('disease.imageDescription')}
-              className="h-full w-full"
-              resizeMode="contain"
-              source={{ uri: capturedPhoto.uri }}
-            />
-          </View>
-          {captureError ? <Notice message={captureError} /> : null}
-          <View className="flex-row gap-3">
-            <View className="flex-1">
-              <AppButton
-                disabled={mutation.isPending}
-                onPress={() => {
-                  setCaptureError(null);
-                  setCapturedPhoto(null);
-                  setCameraReady(false);
-                }}
-                variant="secondary">
-                {t('disease.retake')}
-              </AppButton>
-            </View>
-            <View className="flex-1">
-              <AppButton
-                loading={mutation.isPending}
-                onPress={handleAnalyze}
-                accessibilityLabel={t('disease.analyze')}>
-                {mutation.isPending ? t('disease.analyzing') : t('disease.analyze')}
-              </AppButton>
-            </View>
-          </View>
-          {mutation.isPending ? (
-            <Text className="mt-3 text-center font-body text-sm text-muted">
-              {t('disease.analyzing')}
-            </Text>
-          ) : null}
-        </View>
-      ) : (
-        <View className="flex-1">
+      <View className="flex-1">
           <CameraView
             key={cameraInstance}
             ref={cameraRef}
@@ -351,8 +254,7 @@ export function DiseaseCameraScreen() {
               </Text>
             </View>
           </View>
-        </View>
-      )}
+      </View>
     </SafeAreaView>
   );
 }

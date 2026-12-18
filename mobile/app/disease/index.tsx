@@ -1,3 +1,3 @@
-import { DiseaseCameraScreen } from '@/features/disease/DiseaseCameraScreen';
+import { DiseaseSourceScreen } from '@/features/disease/DiseaseSourceScreen';
 
-export default DiseaseCameraScreen;
+export default DiseaseSourceScreen;

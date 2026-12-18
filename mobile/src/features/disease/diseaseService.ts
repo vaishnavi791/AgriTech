@@ -2,7 +2,7 @@ import { ApiError } from '@/services/api/errors';
 import { apiClient } from '@/services/api/client';
 import i18n from '@/localization/i18n';
 
-export type CapturedImageFormat = 'jpg' | 'png';
+export type CapturedImageFormat = 'jpg' | 'png' | 'webp';
 
 export interface DiseaseImageUpload {
   uri: string;
@@ -16,6 +16,27 @@ export interface DiseasePrediction {
   prediction: string;
   confidence: number;
   message: string;
+}
+
+export function getDiseaseImageFormat(
+  mimeType?: string | null,
+  fileName?: string | null,
+): CapturedImageFormat | null {
+  const normalizedMimeType = mimeType?.toLowerCase().split(';', 1)[0].trim();
+  if (normalizedMimeType) {
+    if (normalizedMimeType === 'image/jpeg' || normalizedMimeType === 'image/jpg') {
+      return 'jpg';
+    }
+    if (normalizedMimeType === 'image/png') return 'png';
+    if (normalizedMimeType === 'image/webp') return 'webp';
+    return null;
+  }
+
+  const extension = fileName?.toLowerCase().match(/\.([a-z0-9]+)$/)?.[1];
+  if (extension === 'jpg' || extension === 'jpeg') return 'jpg';
+  if (extension === 'png') return 'png';
+  if (extension === 'webp') return 'webp';
+  return null;
 }
 
 function isDiseasePrediction(value: unknown): value is DiseasePrediction {
@@ -45,7 +66,12 @@ export async function analyzeDiseaseImage(
     throw new ApiError(i18n.t('disease.unexpectedResponse'));
   }
 
-  const mimeType = image.format === 'png' ? 'image/png' : 'image/jpeg';
+  const mimeType =
+    image.format === 'png'
+      ? 'image/png'
+      : image.format === 'webp'
+        ? 'image/webp'
+        : 'image/jpeg';
   const formData = new FormData();
   // React Native FormData accepts URI parts; the app's DOM typings only expose Blob.
   formData.append('file', {

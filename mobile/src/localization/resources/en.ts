@@ -66,6 +66,20 @@ const en = {
       'This destination is ready for future development. Feature logic is not included in this phase.',
   },
   disease: {
+    sourceTitle: 'Choose an image source',
+    sourceSubtitle:
+      'Upload a leaf photo from your device or capture a new image with the camera.',
+    uploadOptionTitle: 'Upload from device',
+    uploadOptionDescription:
+      'Choose a JPEG, PNG or WebP leaf image from your photo library.',
+    cameraOptionTitle: 'Capture with camera',
+    cameraOptionDescription:
+      'Use the camera to photograph the affected leaf.',
+    mediaPermissionDenied:
+      'Photo library permission was not granted. Allow access to upload a leaf image.',
+    pickerError: 'The photo library could not be opened. Please try again.',
+    unsupportedImage:
+      'Unsupported image. Choose a JPEG, PNG or WebP leaf photo.',
     cameraTitle: 'Disease Detection',
     permissionTitle: 'Camera access needed',
     permissionDescription:
@@ -86,7 +100,8 @@ const en = {
     retake: 'Retake',
     analyze: 'Analyze',
     analyzing: 'Analyzing leaf...',
-    invalidImage: 'This image could not be accepted. Capture a clear JPEG or PNG leaf photo.',
+    invalidImage:
+      'This image could not be accepted. Choose or capture a clear JPEG, PNG or WebP leaf photo.',
     modelUnavailable:
       'Disease detection is temporarily unavailable. Please try again later.',
     unexpectedResponse: 'The server returned an unexpected disease result.',
@@ -100,6 +115,10 @@ const en = {
     noResultTitle: 'No result to show',
     noResultDescription:
       'Capture and analyze a leaf first. Your result will appear here after the server responds.',
+    noImageTitle: 'No leaf image selected',
+    noImageDescription:
+      'Choose a photo from your device or capture a new image before analyzing.',
+    chooseAnother: 'Choose another image',
     imageDescription: 'Captured leaf submitted for disease analysis',
   },
   profile: {

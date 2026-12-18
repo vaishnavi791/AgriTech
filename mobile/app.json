@@ -35,6 +35,14 @@
         }
       ],
       [
+        "expo-image-picker",
+        {
+          "photosPermission": "Allow AgriTech to select a plant leaf photo from your device.",
+          "cameraPermission": false,
+          "microphonePermission": false
+        }
+      ],
+      [
         "expo-camera",
         {
           "cameraPermission": "Allow AgriTech to photograph plant leaves for disease detection.",

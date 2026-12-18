@@ -66,6 +66,20 @@ const hi = {
       'यह पेज भविष्य के विकास के लिए तैयार है। इस चरण में सुविधा का लॉजिक शामिल नहीं है।',
   },
   disease: {
+    sourceTitle: 'तस्वीर का स्रोत चुनें',
+    sourceSubtitle:
+      'डिवाइस से पत्ती की तस्वीर चुनें या कैमरा से नई तस्वीर लें।',
+    uploadOptionTitle: 'डिवाइस से अपलोड करें',
+    uploadOptionDescription:
+      'फोटो लाइब्रेरी से JPEG, PNG या WebP पत्ती की तस्वीर चुनें।',
+    cameraOptionTitle: 'कैमरा से लें',
+    cameraOptionDescription:
+      'प्रभावित पत्ती की तस्वीर लेने के लिए कैमरा उपयोग करें।',
+    mediaPermissionDenied:
+      'फोटो लाइब्रेरी की अनुमति नहीं मिली। पत्ती की तस्वीर अपलोड करने के लिए अनुमति दें।',
+    pickerError: 'फोटो लाइब्रेरी नहीं खुल सकी। फिर से कोशिश करें।',
+    unsupportedImage:
+      'असमर्थित तस्वीर। JPEG, PNG या WebP पत्ती की तस्वीर चुनें।',
     cameraTitle: 'रोग पहचान',
     permissionTitle: 'कैमरा अनुमति आवश्यक है',
     permissionDescription:
@@ -86,7 +100,8 @@ const hi = {
     retake: 'फिर से लें',
     analyze: 'विश्लेषण करें',
     analyzing: 'पत्ती का विश्लेषण हो रहा है...',
-    invalidImage: 'यह तस्वीर स्वीकार नहीं की जा सकी। साफ JPEG या PNG तस्वीर लें।',
+    invalidImage:
+      'यह तस्वीर स्वीकार नहीं की जा सकी। साफ JPEG, PNG या WebP पत्ती की तस्वीर चुनें या लें।',
     modelUnavailable: 'रोग पहचान अभी उपलब्ध नहीं है। कृपया बाद में कोशिश करें।',
     unexpectedResponse: 'सर्वर से रोग पहचान का अप्रत्याशित परिणाम मिला।',
     resultEyebrow: 'विश्लेषण पूरा हुआ',
@@ -99,6 +114,10 @@ const hi = {
     noResultTitle: 'दिखाने के लिए परिणाम नहीं है',
     noResultDescription:
       'पहले पत्ती की तस्वीर लेकर उसका विश्लेषण करें। सर्वर का जवाब आने पर परिणाम यहां दिखेगा।',
+    noImageTitle: 'पत्ती की तस्वीर नहीं चुनी गई',
+    noImageDescription:
+      'विश्लेषण से पहले डिवाइस से तस्वीर चुनें या कैमरा से नई तस्वीर लें।',
+    chooseAnother: 'दूसरी तस्वीर चुनें',
     imageDescription: 'रोग विश्लेषण के लिए भेजी गई पत्ती की तस्वीर',
   },
   profile: {

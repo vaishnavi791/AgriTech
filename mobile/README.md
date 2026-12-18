@@ -42,10 +42,13 @@ a bearer token. No backend contract or database migration is performed here.
 
 ## Disease detection
 
-Open **Disease Detection** from the dashboard, grant camera permission, capture
-a leaf, review it, then explicitly tap **Analyze**. The app uploads the captured
-JPEG to `POST /api/disease/predict` and only shows a result after validating a
-successful backend response. The result confidence is the model score, not a
+Open **Disease Detection** from the dashboard and choose **Upload from device**
+or **Capture with camera**. Gallery selection requests media-library permission
+only when selected; camera capture requests camera permission only when the
+camera option is chosen. Both paths lead to the same review screen, where the
+user explicitly taps **Analyze**. The app uploads the selected JPEG, PNG or
+WebP file to `POST /api/disease/predict` and only shows a result after validating
+a successful backend response. The result confidence is the model score, not a
 guarantee of diagnostic accuracy.
 
 For Android device testing, configure `EXPO_PUBLIC_API_BASE_URL` in `.env` to
